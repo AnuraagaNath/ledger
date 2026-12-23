@@ -2333,7 +2333,7 @@
       subs: [
         'House Rent', 'Society Maintenance', 'Electricity Bill', 'Piped Gas / LPG',
         'Water Bill', 'Broadband / Wi-Fi', 'Mobile Recharge / Postpaid', 'DTH / Cable TV',
-        'Home Repairs & Plumbing', 'Electrical & Appliance Repair', 'Pest Control',
+        'Appliances Rent', 'Home Repairs & Plumbing', 'Electrical & Appliance Repair', 'Pest Control',
         'Maid / Housekeeping', 'Cook / Chef', 'Driver Salary', 'Parking Fee'
       ]
     },
@@ -2447,13 +2447,53 @@
       ]
     },
     {
+      id: 'people_transfers',
+      name: 'People & Transfers',
+      type: 'expense',
+      icon: 'users',
+      subs: [
+        'Sent to Friends / Family', 'Bill Splits & Reimbursements',
+        'Loans Given to People', 'Cash Handouts / Pocket Money',
+        'Other Person-to-Person Transfer'
+      ]
+    },
+    {
+      id: 'social',
+      name: 'Social & Celebrations',
+      type: 'expense',
+      icon: 'users',
+      subs: [
+        'Friends Hangouts & Parties', 'Weddings & Functions',
+        'Festivals & Puja', 'Hosting & Guests'
+      ]
+    },
+    {
+      id: 'charity',
+      name: 'Charity & Giving',
+      type: 'expense',
+      icon: 'heart',
+      subs: [
+        'Donations & NGOs', 'Religious Offerings',
+        'Tips & Appreciation', 'Community Support'
+      ]
+    },
+    {
+      id: 'services',
+      name: 'Documents & Services',
+      type: 'expense',
+      icon: 'landmark',
+      subs: [
+        'Courier & Shipping', 'Printing & Photocopy',
+        'Govt Fees & Documents', 'Postal & Notary'
+      ]
+    },
+    {
       id: 'misc',
-      name: 'Social, Charity & Misc',
+      name: 'Miscellaneous',
       type: 'expense',
       icon: 'layers',
       subs: [
-        'Friends Hangouts & Splits', 'Weddings & Functions', 'Festivals & Puja',
-        'Donations & Charity', 'Courier & Printing', 'Govt Fees & Documents', 'Other / Uncategorized'
+        'Uncategorized', 'One-Off Expenses', 'Penalties & Fines', 'Other / Uncategorized'
       ]
     },
     {
@@ -2659,7 +2699,7 @@
           continue;
         }
         grossExpense += tx.amountPaise;
-        const meta = CAT_INDEX[tx.category] || { groupId: 'misc', groupName: 'Social, Charity & Misc', icon: 'layers' };
+        const meta = CAT_INDEX[tx.category] || { groupId: 'misc', groupName: 'Miscellaneous', icon: 'layers' };
         if (!byGroup[meta.groupId]) {
           byGroup[meta.groupId] = { id: meta.groupId, name: meta.groupName, icon: meta.icon, total: 0, count: 0, subs: {} };
         }
@@ -4525,7 +4565,7 @@
     if (/namma yatri|uber|\bola |rapido|\bcab\b|\bauto /.test(low)) return { type:'expense', category:'Auto & Cab Rides', method:'UPI', amountPaise, note };
     if (/irctc|indigo|air india|akasa|makemytrip|redbus|abhibus|goibibo|cleartrip/.test(low)) return { type:'expense', category:'Flights & Intercity Trains', method:'UPI', amountPaise, note };
     if (/petrol|fuel|hpcl|bpcl|iocl|shell/.test(low)) return { type:'expense', category:'Fuel (Petrol / Diesel / EV)', method:'UPI', amountPaise, note };
-    if (/payrentz|rentomojo|furlenco/.test(low)) return { type:'expense', category:'Furniture & Appliance Rental', method:'UPI', amountPaise, note };
+    if (/payrentz|rentomojo|furlenco|rentickle|appliance rent/.test(low)) return { type:'expense', category:'Appliances Rent', method:'UPI', amountPaise, note };
     if (/nobroker|house rent|\brent /.test(low)) return { type:'expense', category:'House Rent', method:'UPI', amountPaise, note };
     if (/bescom|electricity|bwssb|water bill/.test(low)) return { type:'expense', category:'Electricity', method:'UPI', amountPaise, note };
     if (/airtel|jio|vodafone|bsnl|act fibernet|broadband|recharge/.test(low)) return { type:'expense', category:'Mobile Recharge', method:'UPI', amountPaise, note };
@@ -4818,7 +4858,21 @@
     if (/irctc|train|redbus|volvo|intercity/.test(low)) return 'Intercity Train / Bus';
     if (/fastag|toll/.test(low)) return 'FASTag & Tolls';
     if (/parking/.test(low)) return 'Parking Charges';
-    if (/house rent|\brent\b|landlord|payrentz|rentickle/.test(low)) return 'House Rent';
+    if (/appliance\w*\s*rent|furniture\s*rent|washing machine rent|fridge rent|ac rent|payrentz|rentickle|rentomojo|furlenco/.test(low)) return 'Appliances Rent';
+    if (/house rent|\brent\b|landlord/.test(low)) return 'House Rent';
+    if (/\blent\b|loan to|gave loan/.test(low)) return 'Loans Given to People';
+    if (/bill split|split with/.test(low)) return 'Bill Splits & Reimbursements';
+    if (/pocket money|cash handout/.test(low)) return 'Cash Handouts / Pocket Money';
+    if (/sent to|transferred to|transfer to|paid to friend|sent money|upi to/.test(low)) return 'Sent to Friends / Family';
+    if (/donat\w*|charity|ngo/.test(low)) return 'Donations & NGOs';
+    if (/temple|church|mosque|offering|daan|zakat/.test(low)) return 'Religious Offerings';
+    if (/\btip\b|tipped/.test(low)) return 'Tips & Appreciation';
+    if (/wedding|marriage|function/.test(low)) return 'Weddings & Functions';
+    if (/festival|puja|diwali|holi|navratri|eid|christmas/.test(low)) return 'Festivals & Puja';
+    if (/hangout|party|parties/.test(low)) return 'Friends Hangouts & Parties';
+    if (/courier|dtdc|bluedart|delhivery|shipping/.test(low)) return 'Courier & Shipping';
+    if (/print\w*|photocopy|xerox/.test(low)) return 'Printing & Photocopy';
+    if (/fine\b|penalt\w*|challan/.test(low)) return 'Penalties & Fines';
     if (/electricity|bescom|power bill/.test(low)) return 'Electricity Bill';
     if (/water bill|bwssb/.test(low)) return 'Water Bill';
     if (/gas\b|lpg|indane|hp gas|bharat gas/.test(low)) return 'Piped Gas / LPG';
