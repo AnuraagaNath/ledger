@@ -30,6 +30,9 @@
     --accent: #0071E3;
     --accent-soft: rgba(0, 113, 227, 0.1);
     --green: #248A3D;
+    --positive: #248A3D;
+    --label-primary: #1D1D1F;
+    --surface-2: #EFEFF4;
     --green-soft: rgba(52, 199, 89, 0.14);
     --orange: #B25000;
     --orange-soft: rgba(255, 149, 0, 0.14);
@@ -65,6 +68,9 @@
     --accent: #0A84FF;
     --accent-soft: rgba(10, 132, 255, 0.18);
     --green: #30D158;
+    --positive: #30D158;
+    --label-primary: #F5F5F7;
+    --surface-2: #2C2C2E;
     --green-soft: rgba(48, 209, 88, 0.16);
     --orange: #FF9F0A;
     --orange-soft: rgba(255, 159, 10, 0.16);
@@ -91,7 +97,10 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100%;
+    width: 100%;
+    max-width: 100%;
     overflow-x: hidden;
+    overflow-x: clip;
   }
 
   button, input, select, textarea {
@@ -113,8 +122,11 @@
 
   /* App Shell */
   .app {
+    width: 100%;
     max-width: 960px;
     margin: 0 auto;
+    overflow-x: hidden;
+    overflow-x: clip;
     padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 32px);
     min-height: 100vh;
   }
@@ -760,11 +772,17 @@
     position: relative;
   }
 
+  .chart-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
   .chart-svg {
     width: 100%;
-    height: 210px;
+    max-width: 100%;
+    height: auto;
+    max-height: 220px;
     display: block;
-    overflow: visible;
+    overflow: hidden;
   }
 
   /* Bottom Tab Bar (Mobile) */
@@ -1104,7 +1122,9 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s var(--ease), transform 0.22s var(--spring);
-    white-space: nowrap;
+    max-width: calc(100vw - 24px);
+    white-space: normal;
+    text-align: center;
   }
 
   .toast.show {
@@ -1259,6 +1279,249 @@
     .card { padding: 16px; }
     .storage-indicator span.label-txt { display: none; }
   }
+
+  /* Mobile Safety & Savings Bento Grid */
+  .main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .card, .kpi-card, .grid-2 > *, .kpi-grid > *, .bento-grid > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .kpi-val, .hero-amount, .row-amount {
+    overflow-wrap: anywhere;
+  }
+  .kpi-val-lg {
+    font-size: clamp(19px, 5vw, 24px);
+  }
+  .row-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    width: 100%;
+  }
+  .bento-grid .span-2 {
+    grid-column: span 2;
+  }
+  .bento-grid .hero-card {
+    margin-bottom: 0;
+  }
+  .hero-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--label-tertiary);
+  }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    font-size: 13px;
+    color: var(--label-secondary);
+    margin-top: 6px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--label-secondary);
+    margin-bottom: 4px;
+  }
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--label-tertiary);
+    margin-top: 4px;
+  }
+  .tx-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .kpi-grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .kpi-grid-2 .kpi-card:last-child {
+    grid-column: auto;
+  }
+
+  /* Tighter mobile breakpoints so nothing overflows 320px-430px viewports */
+  @media (max-width: 719px) {
+    .topbar {
+      padding: max(10px, env(safe-area-inset-top, 10px)) 14px 10px;
+    }
+    .main {
+      padding: 12px 12px;
+    }
+    .month-bar {
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .month-switcher {
+      max-width: 100%;
+    }
+    .month-label {
+      min-width: 104px;
+      font-size: 13.5px;
+    }
+    .sample-banner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .hero-card {
+      padding: 16px;
+    }
+    .hero-top {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .hero-top > div:last-child {
+      text-align: left !important;
+    }
+    .hero-amount {
+      font-size: clamp(28px, 8.5vw, 38px);
+    }
+    .card {
+      padding: 14px;
+      border-radius: 16px;
+    }
+    .kpi-grid {
+      gap: 10px;
+    }
+    .kpi-card {
+      padding: 12px 13px;
+    }
+    .bento-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .bento-grid .span-2 {
+      grid-column: span 1;
+    }
+    .filter-bar {
+      gap: 8px;
+    }
+    .search-input-wrap {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+    .filter-select {
+      flex: 1 1 calc(50% - 4px);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .list-row {
+      flex-wrap: wrap;
+      gap: 8px 10px;
+    }
+    .row-left {
+      min-width: 0;
+      flex: 1 1 170px;
+    }
+    .row-actions {
+      margin-left: auto;
+      gap: 8px;
+    }
+    .group-detail-body {
+      padding: 4px 14px 12px 14px;
+    }
+    .setting-row {
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+    .setting-row > div:first-child {
+      min-width: 0;
+      flex: 1 1 180px;
+    }
+    .tabbar {
+      padding: 6px 4px max(8px, env(safe-area-inset-bottom, 8px));
+      gap: 2px;
+    }
+    .tabbar button {
+      font-size: 10px;
+      padding: 4px 2px;
+      overflow: hidden;
+    }
+    .tabbar button span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sheet {
+      max-width: 100%;
+      width: 100%;
+      border-radius: 20px 20px 0 0;
+    }
+    .sheet-body {
+      padding: 14px 16px 20px;
+    }
+    .sheet-footer {
+      padding: 10px 16px max(14px, env(safe-area-inset-bottom, 14px));
+      flex-wrap: wrap;
+    }
+    .amount-input {
+      font-size: 32px;
+    }
+    .chip {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .field-row {
+      grid-template-columns: 1fr;
+    }
+    .kpi-grid-2 {
+      grid-template-columns: 1fr;
+    }
+    .kpi-grid-2 .kpi-card:last-child {
+      grid-column: span 1;
+    }
+    .bar-top {
+      flex-wrap: wrap;
+      gap: 2px 8px;
+    }
+    .bar-name {
+      white-space: normal;
+    }
+    .row-title, .row-sub {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .sub-item-row {
+      gap: 10px;
+    }
+    .sub-item-row span:first-child {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .sub-item-row span:last-child {
+      flex-shrink: 0;
+    }
+    .setting-row #set-budget {
+      width: 100% !important;
+      text-align: left !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1357,7 +1620,7 @@
       </button>
     </div>
     <div class="sheet-body">
-      <div class="seg-control" id="entry-type-seg">
+      <div class="seg-control three" id="entry-type-seg">
         <button type="button" data-type="expense" class="active">Expense</button>
         <button type="button" data-type="income">Income</button>
         <button type="button" data-type="savings">Savings</button>
@@ -2597,13 +2860,27 @@
       `;
     }
 
-    // Upcoming recurring due within 10 days (or overdue)
+    // Upcoming autopays:
+    // - Monthly: only at the start of the due month (current month, day <= 7 or due/overdue), and not already paid this month
+    // - Daily: only at the start of each day (due today or earlier), and not already paid today
+    const todayStr = Calc.todayStr();
+    const todayDay = Number(todayStr.slice(8, 10));
     const upcoming = state.recurring
       .filter(r => r.active !== false)
       .map(r => ({ ...r, daysLeft: Calc.daysUntil(r.nextDue) }))
-      .filter(r => r.daysLeft <= 10)
+      .filter(r => {
+        if (r.frequency === 'daily') {
+          return r.lastPaidDate !== todayStr && r.nextDue <= todayStr;
+        }
+        if (r.frequency === 'monthly') {
+          if (r.lastPaidYm === curYm) return false;
+          const dueYm = (r.nextDue || '').slice(0, 7);
+          return dueYm < curYm || (dueYm === curYm && (todayDay <= 7 || r.nextDue <= todayStr));
+        }
+        return r.lastPaidYm !== curYm && r.nextDue <= todayStr;
+      })
       .sort((a, b) => a.daysLeft - b.daysLeft)
-      .slice(0, 4);
+      .slice(0, 6);
 
     const upcomingHtml = upcoming.length
       ? upcoming.map(r => {
@@ -2622,14 +2899,14 @@
                   <div class="row-sub">${badge} <span style="margin-left:4px;">${r.autopay ? 'Autopay' : 'Manual'}</span></div>
                 </div>
               </div>
-              <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+              <div class="row-actions">
                 <div class="row-amount tnum">${Calc.formatINR(r.amountPaise)}</div>
                 <button class="btn-soft btn-soft-accent" data-pay-rec="${r.id}">Paid</button>
               </div>
             </div>
           `;
         }).join('')
-      : `<div style="padding:14px 0; font-size:13px; color:var(--label-tertiary);">No recurring bills due in the next 10 days.</div>`;
+      : `<div style="padding:14px 0; font-size:13px; color:var(--label-tertiary);">All caught up—monthly autopays show at the start of each month and daily autopays at the start of each day.</div>`;
 
     // Top categories
     const topCats = s.groupsSorted.slice(0, 5);
@@ -2866,18 +3143,24 @@
       .map(r => ({ ...r, daysLeft: Calc.daysUntil(r.nextDue) }))
       .sort((a, b) => a.daysLeft - b.daysLeft);
 
+    const todayRecStr = Calc.todayStr();
+    const curRecYm = todayRecStr.slice(0, 7);
     const renderRecRow = (r) => {
       const meta = CAT_INDEX[r.category] || { icon: 'repeat' };
       const monthlyEq = Calc.monthlyEquivalentPaise(r.amountPaise, r.frequency);
+      const isPaidNow = (r.frequency === 'daily' && r.lastPaidDate === todayRecStr) ||
+                        (r.frequency === 'monthly' && r.lastPaidYm === curRecYm);
       const statusBadge = r.active === false
         ? `<span class="badge badge-muted">Paused</span>`
-        : r.daysLeft < 0
-          ? `<span class="badge badge-overdue">Overdue ${Math.abs(r.daysLeft)}d</span>`
-          : r.daysLeft === 0
-            ? `<span class="badge badge-overdue">Due today</span>`
-            : r.daysLeft <= 7
-              ? `<span class="badge badge-soon">Due in ${r.daysLeft}d</span>`
-              : `<span class="badge badge-muted">Due ${humanDate(r.nextDue)}</span>`;
+        : isPaidNow
+          ? `<span class="badge badge-paid">${r.frequency === 'daily' ? 'Paid today' : 'Paid this month'}</span>`
+          : r.daysLeft < 0
+            ? `<span class="badge badge-overdue">Overdue ${Math.abs(r.daysLeft)}d</span>`
+            : r.daysLeft === 0
+              ? `<span class="badge badge-overdue">Due today</span>`
+              : r.daysLeft <= 7
+                ? `<span class="badge badge-soon">Due in ${r.daysLeft}d</span>`
+                : `<span class="badge badge-muted">Due ${humanDate(r.nextDue)}</span>`;
 
       return `
         <div class="list-row">
@@ -2891,7 +3174,7 @@
               </div>
             </div>
           </div>
-          <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+          <div class="row-actions">
             <div class="row-right">
               <div class="row-amount tnum">${Calc.formatINR(r.amountPaise)}</div>
               ${r.frequency !== 'monthly' ? `<div class="row-meta tnum">${Calc.formatINR(monthlyEq)}/mo</div>` : `<div class="row-meta">${escapeHTML(r.method)}</div>`}
@@ -2903,15 +3186,15 @@
     };
 
     el.innerHTML = `
-      <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr);">
+      <div class="kpi-grid kpi-grid-2">
         <div class="kpi-card">
           <div class="eyebrow">Monthly Commitment</div>
-          <div class="kpi-val tnum" style="font-size:24px;">${Calc.formatINR(monthlyTotal)}</div>
+          <div class="kpi-val tnum kpi-val-lg">${Calc.formatINR(monthlyTotal)}</div>
           <div class="kpi-note">${active.length} active bill${active.length === 1 ? '' : 's'} & subscriptions</div>
         </div>
         <div class="kpi-card">
           <div class="eyebrow">Annualized Outflow</div>
-          <div class="kpi-val tnum" style="font-size:24px;">${Calc.formatINR(yearlyTotal)}</div>
+          <div class="kpi-val tnum kpi-val-lg">${Calc.formatINR(yearlyTotal)}</div>
           <div class="kpi-note">Expense outflow${monthlySavingsRec > 0 ? ` · Savings autopays: ${Calc.formatINR(monthlySavingsRec)}/mo` : ''}</div>
         </div>
       </div>
@@ -3349,9 +3632,10 @@
     const r = state.recurring.find(x => x.id === recId);
     if (!r) return;
     const today = Calc.todayStr();
+    const isSav = !!r.isSavings || CAT_INDEX[r.category]?.type === 'savings';
     state.expenses.push({
       id: uid('exp'),
-      type: 'expense',
+      type: isSav ? 'savings' : 'expense',
       amountPaise: r.amountPaise,
       category: r.category,
       method: r.method,
@@ -3360,10 +3644,46 @@
       recurringId: r.id
     });
     r.lastPaidYm = today.slice(0, 7);
+    r.lastPaidDate = today;
     r.nextDue = Calc.advanceDueDate(r.nextDue, r.frequency);
     await saveState();
     render();
     showToast(`Logged ${r.name} · Next due ${humanDate(r.nextDue)}`);
+  }
+
+  // Reconcile uploaded statement entries against configured autopays so already-paid bills don't linger as due
+  function reconcileRecurringFromEntries(entries) {
+    const today = Calc.todayStr();
+    const curYm = today.slice(0, 7);
+    const matchesRec = (r, tx) => {
+      if (tx.date.slice(0, 7) !== curYm && r.frequency === 'monthly') return false;
+      if (tx.date !== today && r.frequency === 'daily') return false;
+      const note = (tx.note || '').toLowerCase();
+      if (r.id === 'rec_rent_cash') return tx.category === 'House Rent' || (tx.category === 'ATM / Cash Withdrawal' && Math.abs(tx.amountPaise - r.amountPaise) <= 50000);
+      if (r.id === 'rec_payrentz') return note.includes('payrentz');
+      if (r.id === 'rec_airtel') return note.includes('airtel');
+      if (r.id === 'rec_rentickle') return note.includes('rentickle');
+      if (r.id === 'rec_daily_saver') return tx.category === 'Daily Saver' || note.includes('daily saver');
+      if (r.id === 'rec_monthly_saver') return (tx.category === 'Emergency Fund' || note.includes('emergency fund')) && tx.amountPaise >= 500000;
+      const rName = (r.name || '').toLowerCase().trim();
+      return rName.length >= 4 && note.includes(rName);
+    };
+    for (const r of state.recurring) {
+      const hit = entries.find(tx => matchesRec(r, tx));
+      if (!hit) continue;
+      if (r.frequency === 'daily') {
+        r.lastPaidDate = today;
+        if (r.nextDue <= today) r.nextDue = Calc.advanceDueDate(today, 'daily');
+      } else if (r.frequency === 'monthly') {
+        r.lastPaidYm = curYm;
+        if ((r.nextDue || '').slice(0, 7) <= curYm) {
+          const day = (r.nextDue || '').slice(8, 10) || '01';
+          const nextYm = Calc.shiftMonth(curYm, 1);
+          const maxD = Calc.daysInMonth(nextYm);
+          r.nextDue = `${nextYm}-${String(Math.min(Number(day), maxD)).padStart(2, '0')}`;
+        }
+      }
+    }
   }
 
   /* =====================================================================
@@ -3976,6 +4296,7 @@
     if (!pendingSliceEntries.length) return;
     const count = pendingSliceEntries.length;
     state.expenses.push(...pendingSliceEntries);
+    reconcileRecurringFromEntries(pendingSliceEntries);
     if (pendingDetectedAutopays.length > 0) {
       state.recurring.push(...pendingDetectedAutopays);
     }
@@ -4015,6 +4336,9 @@
       state.meta = { ...IMPORTED_SEED.meta };
       state.selectedYm = '2026-12';
       await saveState();
+    }
+    if (state.expenses.length > 0) {
+      reconcileRecurringFromEntries(state.expenses);
     }
     render();
   })();
