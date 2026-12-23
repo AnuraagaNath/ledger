@@ -1522,6 +1522,293 @@
       text-align: left !important;
     }
   }
+
+  /* Voice-First / Natural Language Quick Entry */
+  .nl-card {
+    background: var(--bg-elevated);
+    border: 0.5px solid var(--separator);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+    width: 100%;
+    min-width: 0;
+  }
+  .nl-card.hero-empty {
+    padding: 24px 18px;
+    text-align: left;
+  }
+  .nl-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .nl-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+  .nl-input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border-radius: 12px;
+    border: 0.5px solid var(--separator-strong);
+    background: var(--bg);
+    padding: 0 14px;
+    font-size: 14.5px;
+    color: var(--label);
+    outline: none;
+    transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+  }
+  .nl-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .mic-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--primary);
+    color: var(--primary-ink);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: transform 0.15s var(--ease), background 0.15s var(--ease);
+  }
+  .mic-btn:active { transform: scale(0.95); }
+  .mic-btn.listening {
+    background: var(--red);
+    color: #FFFFFF;
+    animation: nl-pulse 1.2s ease-in-out infinite;
+  }
+  .mic-btn svg { width: 20px; height: 20px; }
+  @keyframes nl-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.45); }
+    50% { box-shadow: 0 0 0 8px rgba(255, 59, 48, 0); }
+  }
+  .nl-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .nl-preview {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    border: 0.5px solid var(--separator);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .nl-preview-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .nl-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--bg-elevated);
+    border: 0.5px solid var(--separator);
+    color: var(--label);
+  }
+  .nl-chip.amt {
+    background: var(--primary);
+    color: var(--primary-ink);
+    border-color: var(--primary);
+    font-weight: 600;
+  }
+  .nl-status {
+    font-size: 12px;
+    color: var(--label-secondary);
+    margin-top: 6px;
+    min-height: 16px;
+  }
+  .nl-status.listening {
+    color: var(--red);
+    font-weight: 500;
+  }
+  .nl-examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .nl-example-btn {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--bg-secondary);
+    color: var(--label-secondary);
+    font-size: 12px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nl-example-btn:hover { color: var(--label); }
+
+  /* Bill Scanner Modal */
+  .scan-thumb {
+    width: 100%;
+    max-height: 180px;
+    object-fit: contain;
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--separator);
+    background: var(--bg);
+    margin-bottom: 12px;
+  }
+  .scan-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-secondary);
+    overflow: hidden;
+    margin: 10px 0 6px;
+  }
+  .scan-progress-bar {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.25s var(--ease);
+  }
+  .scan-raw {
+    width: 100%;
+    min-height: 84px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--separator);
+    background: var(--bg);
+    padding: 8px 10px;
+    font-size: 12px;
+    color: var(--label-secondary);
+    resize: vertical;
+  }
+  @media (max-width: 480px) {
+    .nl-card { padding: 14px; }
+    .nl-input { font-size: 14px; }
+    .nl-actions .btn-soft, .nl-actions .btn-primary-pill {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+  }
+
+  /* Live in-app camera viewfinder for Scan Bill */
+  .camera-wrap {
+    position: relative;
+    width: 100%;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #000000;
+    margin-bottom: 12px;
+    border: 0.5px solid var(--separator);
+  }
+  .camera-video {
+    width: 100%;
+    max-height: 55vh;
+    display: block;
+    object-fit: cover;
+    background: #000000;
+  }
+  .camera-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px;
+    background: rgba(0, 0, 0, 0.72);
+  }
+  .camera-shutter {
+    width: 54px;
+    height: 54px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 4px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+    transition: transform 0.12s var(--ease);
+  }
+  .camera-shutter:active { transform: scale(0.92); }
+  .camera-ctl-btn {
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* Multi-entry voice/NL preview rows */
+  .nl-multi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--label-secondary);
+    padding-bottom: 6px;
+    border-bottom: 0.5px solid var(--separator);
+  }
+  .nl-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 0;
+    border-bottom: 0.5px solid var(--separator);
+    flex-wrap: wrap;
+  }
+  .nl-item-row:last-of-type { border-bottom: none; }
+  .nl-item-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+  .nl-chip.sav {
+    background: var(--green-soft);
+    color: var(--green);
+    border-color: transparent;
+    font-weight: 600;
+  }
+  .nl-chip.inc {
+    background: var(--green-soft);
+    color: var(--green);
+    border-color: transparent;
+    font-weight: 600;
+  }
+  .nl-item-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .nl-mini-btn {
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: var(--bg-secondary);
+    color: var(--label-secondary);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+  .nl-mini-btn:hover { color: var(--label); }
 </style>
 </head>
 <body>
@@ -1813,6 +2100,90 @@
   </div>
 </div>
 
+
+<!-- Hidden Bill Scanner File Inputs -->
+<input type="file" id="bill-camera-input" accept="image/*" capture="environment" style="display:none;">
+<input type="file" id="bill-file-input" accept="image/*,.pdf,application/pdf" style="display:none;">
+
+<!-- Scan Purchase Bill Modal -->
+<div class="backdrop" id="modal-bill-scan" role="dialog" aria-modal="true" aria-labelledby="bill-scan-title">
+  <div class="sheet">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-header">
+      <div class="sheet-title" id="bill-scan-title">Scan Purchase Bill</div>
+      <button class="icon-btn" data-close="modal-bill-scan" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <button type="button" class="btn-soft btn-soft-accent" id="btn-bill-camera" style="flex:1; justify-content:center;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>Take Photo</span>
+        </button>
+        <button type="button" class="btn-soft" id="btn-bill-file" style="flex:1; justify-content:center;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>Upload PDF / Image</span>
+        </button>
+      </div>
+
+      <div id="bill-camera-wrap" class="camera-wrap" style="display:none;">
+        <video id="bill-camera-video" class="camera-video" autoplay playsinline muted></video>
+        <div class="camera-controls">
+          <button type="button" class="camera-ctl-btn" id="btn-camera-cancel">Close</button>
+          <button type="button" class="camera-shutter" id="btn-camera-snap" aria-label="Capture photo"></button>
+          <button type="button" class="camera-ctl-btn" id="btn-camera-flip">Flip</button>
+        </div>
+      </div>
+
+      <img id="bill-preview-img" class="scan-thumb" style="display:none;" alt="Bill preview">
+
+      <div id="bill-scan-status-wrap" style="display:none; margin-bottom:12px;">
+        <div id="bill-scan-status" style="font-size:13px; color:var(--label-secondary);">Preparing scanner…</div>
+        <div class="scan-progress"><div class="scan-progress-bar" id="bill-scan-bar"></div></div>
+      </div>
+
+      <div id="bill-review-form" style="display:none;">
+        <div class="field-row">
+          <div class="field">
+            <div class="field-label"><span>Amount (₹)</span></div>
+            <input type="text" inputmode="decimal" class="input tnum" id="bill-amount" placeholder="0.00">
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Date</span></div>
+            <input type="date" class="input" id="bill-date">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <div class="field-label"><span>Category</span></div>
+            <select class="select" id="bill-category"></select>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Payment Method</span></div>
+            <select class="select" id="bill-method"></select>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label"><span>Merchant / Note</span></div>
+          <input type="text" class="input" id="bill-note" placeholder="e.g. Reliance Smart, Apollo Pharmacy">
+        </div>
+        <details style="margin-top:8px;">
+          <summary style="font-size:12px; color:var(--label-tertiary); cursor:pointer; margin-bottom:6px;">View extracted bill text</summary>
+          <textarea class="scan-raw" id="bill-raw-text" readonly></textarea>
+        </details>
+      </div>
+
+      <div id="bill-empty-hint" style="font-size:12.5px; color:var(--label-secondary); line-height:1.5; padding:8px 0;">
+        Snap a photo of a receipt or choose a PDF/image invoice. Text extraction runs right in your browser (using <code>pdf.js</code> for PDFs and <code>Tesseract.js</code> OCR for photos) so your bills aren't sent to any backend server. Review the extracted amount and category before saving.
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button type="button" class="btn-block btn-block-secondary" data-close="modal-bill-scan">Cancel</button>
+      <button type="button" class="btn-block btn-block-primary" id="btn-save-bill" style="display:none;">Save Entry</button>
+    </div>
+  </div>
+</div>
 
 <!-- Slice Statement Import Preview Modal -->
 <div class="backdrop" id="modal-slice-import" role="dialog" aria-modal="true" aria-labelledby="slice-import-title">
@@ -2578,6 +2949,7 @@
   }
 
   function closeModal(id) {
+    if (id === 'modal-bill-scan' && typeof stopBillCamera === 'function') stopBillCamera();
     document.getElementById(id).classList.remove('open');
   }
 
@@ -2775,57 +3147,49 @@
     });
   }
 
+  function renderVoiceEntryCard(isEmpty) {
+    return `
+      <section class="nl-card ${isEmpty ? 'hero-empty' : ''}">
+        <div class="nl-head">
+          <div>
+            <div class="eyebrow">${isEmpty ? 'Voice &amp; Natural Language First' : 'Quick Add · Speak or Type'}</div>
+            ${isEmpty ? '<div style="font-size:19px; font-weight:600; letter-spacing:-0.02em; margin-top:4px;">Say or type what you spent</div>' : ''}
+          </div>
+          <button type="button" class="btn-soft" id="btn-open-bill-scan">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Scan Bill</span>
+          </button>
+        </div>
+        <div class="nl-input-row">
+          <input type="text" class="nl-input" id="nl-text-input" placeholder="e.g. Spent 500 on Swiggy, 400 on Metro, saved 50 daily savings" autocomplete="off">
+          <button type="button" class="mic-btn" id="btn-nl-mic" aria-label="Voice input" title="Speak your expense in English">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+        </div>
+        <div class="nl-status" id="nl-status"></div>
+        <div id="nl-preview-slot"></div>
+        ${isEmpty ? `
+          <div class="nl-examples">
+            <button type="button" class="nl-example-btn" data-nl-ex="Spent 320 on Uber auto via UPI">Spent 320 on Uber auto</button>
+            <button type="button" class="nl-example-btn" data-nl-ex="Coffee 180 cash today">Coffee 180 cash</button>
+            <button type="button" class="nl-example-btn" data-nl-ex="Groceries 1450 by credit card">Groceries 1450 card</button>
+            <button type="button" class="nl-example-btn" data-nl-ex="Saved 500 emergency fund">Saved 500 emergency fund</button>
+          </div>
+          <div style="margin-top:14px; font-size:12px; color:var(--label-tertiary); display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <span>Need bulk import?</span>
+            <button type="button" class="link-btn" id="btn-empty-open-settings">Upload bank statement in Settings</button>
+          </div>
+        ` : ''}
+      </section>
+    `;
+  }
+
   function renderOverview(el) {
     if (state.expenses.length === 0) {
-      el.innerHTML = `
-        <div class="card hero-card" style="text-align:center; padding:40px 24px;">
-          <div style="width:52px; height:52px; border-radius:16px; background:var(--surface-2); color:var(--label-primary); display:inline-flex; align-items:center; justify-content:center; margin-bottom:14px;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          </div>
-          <div style="font-size:20px; font-weight:600; letter-spacing:-0.02em; color:var(--label-primary); margin-bottom:6px;">Upload Your Bank Statement</div>
-          <div style="font-size:13.5px; color:var(--label-secondary); max-width:420px; margin:0 auto 20px; line-height:1.5;">
-            Drop your Excel (<code>.xlsx</code>) or <code>.csv</code> statement to populate expenses, savings, and autopays automatically. Everything runs 100% locally on your device—nothing is uploaded to any server.
-          </div>
-          <div id="onboarding-dropzone" style="border:1.5px dashed var(--sep-strong, rgba(128,128,128,0.35)); border-radius:16px; padding:26px 16px; max-width:440px; margin:0 auto 18px; cursor:pointer; transition:border-color 0.15s var(--ease);">
-            <button type="button" class="btn-primary-pill" id="btn-onboarding-upload" style="margin:0 auto;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-              <span>Choose Statement (.xlsx / .csv)</span>
-            </button>
-            <div style="margin-top:10px; font-size:12px; color:var(--label-tertiary);">Or drag &amp; drop your file here</div>
-          </div>
-          <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--label-tertiary);">
-            <span>ATM withdrawals excluded</span>
-            <span>·</span>
-            <span>Self transfers excluded</span>
-            <span>·</span>
-            <span>Daily savers &amp; interest in Savings</span>
-          </div>
-          <div style="margin-top:18px;">
-            <button type="button" class="link-btn-muted" id="btn-onboarding-manual">Or add an expense manually</button>
-          </div>
-        </div>
-      `;
-      const triggerPick = () => {
-        const inp = document.getElementById('slice-file-input');
-        inp.value = '';
-        inp.click();
-      };
-      const upBtn = el.querySelector('#btn-onboarding-upload');
-      const dz = el.querySelector('#onboarding-dropzone');
-      if (upBtn) upBtn.addEventListener('click', (e) => { e.stopPropagation(); triggerPick(); });
-      if (dz) {
-        dz.addEventListener('click', triggerPick);
-        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.style.borderColor = 'var(--label-primary)'; });
-        dz.addEventListener('dragleave', () => { dz.style.borderColor = ''; });
-        dz.addEventListener('drop', (e) => {
-          e.preventDefault();
-          dz.style.borderColor = '';
-          const f = e.dataTransfer?.files?.[0];
-          if (f) handleSliceFileSelected(f);
-        });
-      }
-      const manBtn = el.querySelector('#btn-onboarding-manual');
-      if (manBtn) manBtn.addEventListener('click', () => openExpenseModal());
+      el.innerHTML = renderVoiceEntryCard(true);
+      bindVoiceEntryCard(el);
+      const setBtn = el.querySelector('#btn-empty-open-settings');
+      if (setBtn) setBtn.addEventListener('click', () => document.getElementById('btn-settings').click());
       return;
     }
     const s = Calc.computeMonthSummary(state.selectedYm, state.expenses, state.recurring);
@@ -2943,6 +3307,7 @@
       `;
 
     el.innerHTML = `
+      ${renderVoiceEntryCard(false)}
       <section class="card hero-card">
         <div class="hero-top">
           <div>
@@ -3011,6 +3376,7 @@
       </section>
     `;
 
+    bindVoiceEntryCard(el);
     bindDynamicActions(el);
     const emptyAdd = document.getElementById('empty-add-btn');
     if (emptyAdd) emptyAdd.addEventListener('click', () => openExpenseModal());
@@ -4309,6 +4675,707 @@
     closeModal('modal-slice-import');
     render();
     showToast(`Imported ${count} entries` + (apCount > 0 ? ` · ${apCount} autopay(s) added` : ''));
+  });
+
+  /* =====================================================================
+   * 12.6 VOICE INPUT, NATURAL LANGUAGE PARSER & BILL SCANNER (PDF / PHOTO)
+   * GitHub Pages friendly · HTTPS Speech API · Lazy-loaded pdf.js / Tesseract.js
+   * ===================================================================== */
+  function matchCategoryExact(text, type) {
+    const low = String(text || '').toLowerCase();
+    if (type === 'savings') {
+      if (/interest/.test(low)) return 'Daily Interest';
+      if (/round.?up/.test(low)) return 'Round-ups';
+      if (/emergency/.test(low)) return 'Emergency Fund';
+      if (/\bfd\b|\brd\b|deposit/.test(low)) return 'FD / RD / Deposit';
+      if (/withdraw/.test(low)) return 'Savings Withdrawal';
+      return 'Daily Saver';
+    }
+    if (type === 'income') {
+      if (/salary|payroll|stipend/.test(low)) return 'Salary';
+      if (/freelanc|consult/.test(low)) return 'Freelance / Consulting';
+      if (/reimburs/.test(low)) return 'Reimbursement';
+      if (/refund|cashback|reward/.test(low)) return 'Refund / Cashback';
+      if (/rent/.test(low)) return 'Rental Income';
+      if (/dividend|interest/.test(low)) return 'Dividend / Interest';
+      return 'Other Income';
+    }
+    // Exact names from CATEGORY_GROUPS
+    if (/netflix|prime video|hotstar|disney|sonyliv|zee5|jiocinema|\bott\b/.test(low)) return 'OTT Video (Netflix/Prime/Hotstar)';
+    if (/spotify|apple music|youtube music|wynk|gaana|audible/.test(low)) return 'Music (Spotify/Apple Music)';
+    if (/icloud|google one|dropbox|cloud/.test(low)) return 'Cloud Storage (iCloud/Google One)';
+    if (/openai|chatgpt|claude|adobe|microsoft|notion|canva|software|app\b/.test(low)) return 'Software & AI Tools';
+    if (/swiggy|zomato|dominos|pizza|kfc|mcdonald|burger|subway|box8/.test(low)) return 'Food Delivery (Swiggy/Zomato)';
+    if (/blinkit|zepto|instamart|dunzo|bigbasket|bbdaily/.test(low)) return 'Quick Commerce (Blinkit/Zepto)';
+    if (/coffee|tea|chai|cafe|starbucks|third wave|darshini/.test(low)) return 'Coffee / Tea & Cafes';
+    if (/vegetable|fruit|sabzi|mandi/.test(low)) return 'Vegetables & Fruits';
+    if (/milk|dairy|curd|paneer/.test(low)) return 'Milk & Dairy';
+    if (/meat|fish|chicken|mutton|egg|licious|freshtohome/.test(low)) return 'Meat / Eggs / Fish';
+    if (/bakery|cake|pastry|dessert|ice cream/.test(low)) return 'Bakery & Desserts';
+    if (/dmart|reliance smart|lulu|supermarket|grocer|kirana|provision|mart\b/.test(low)) return 'Groceries & Supermarket';
+    if (/restaurant|dinner|lunch|breakfast|biryani|dining|hotel|dhaba|bistro|pub\b|bar\b/.test(low)) return 'Restaurants & Dining Out';
+    if (/snack|street food|chaat|samosa|pani puri/.test(low)) return 'Street Food & Snacks';
+    if (/metro|local train|\bbus\b|bmtc|bmrcl/.test(low)) return 'Metro / Local Train / Bus';
+    if (/uber|ola\b|rapido|namma yatri|\bauto\b|\bcab\b|taxi/.test(low)) return 'Cab / Auto (Uber/Ola/Rapido)';
+    if (/petrol|diesel|fuel|hpcl|bpcl|iocl|shell/.test(low)) return 'Petrol / Diesel';
+    if (/ev charging|ather|charger/.test(low)) return 'EV Charging';
+    if (/flight|indigo|air india|akasa|vistara/.test(low)) return 'Flights';
+    if (/irctc|train|redbus|volvo|intercity/.test(low)) return 'Intercity Train / Bus';
+    if (/fastag|toll/.test(low)) return 'FASTag & Tolls';
+    if (/parking/.test(low)) return 'Parking Charges';
+    if (/house rent|\brent\b|landlord|payrentz|rentickle/.test(low)) return 'House Rent';
+    if (/electricity|bescom|power bill/.test(low)) return 'Electricity Bill';
+    if (/water bill|bwssb/.test(low)) return 'Water Bill';
+    if (/gas\b|lpg|indane|hp gas|bharat gas/.test(low)) return 'Piped Gas / LPG';
+    if (/wifi|wi-fi|broadband|fiber|act fibernet/.test(low)) return 'Broadband / Wi-Fi';
+    if (/airtel|jio|vodafone|bsnl|mobile|recharge|postpaid/.test(low)) return 'Mobile Recharge / Postpaid';
+    if (/maid|housekeep|cleaning/.test(low)) return 'Maid / Housekeeping';
+    if (/cook\b|chef/.test(low)) return 'Cook / Chef';
+    if (/pharma|medicine|tablet|apollo|medplus|1mg|netmeds|chemist/.test(low)) return 'Medicines & Pharmacy';
+    if (/doctor|clinic|hospital|practo|consult/.test(low)) return 'Doctor Consultation';
+    if (/lab|test|diagnostic|scan|blood/.test(low)) return 'Lab Tests & Diagnostics';
+    if (/gym|fitness|cult|workout/.test(low)) return 'Gym & Fitness';
+    if (/cloth|apparel|shirt|pant|jeans|dress|myntra|ajio|zudio|zara|westside|h&m|uniqlo|trends|pantaloons/.test(low)) return 'Clothing & Apparel';
+    if (/shoe|footwear|sneaker|sandal/.test(low)) return 'Footwear & Accessories';
+    if (/electronic|gadget|phone|laptop|croma|reliance digital|vijay sales|amazon|flipkart/.test(low)) return 'Electronics & Gadgets';
+    if (/salon|haircut|barber|spa|grooming|nykaa|urban company/.test(low)) return 'Personal Grooming & Salon';
+    if (/laundry|dry clean|ironing/.test(low)) return 'Laundry & Dry Cleaning';
+    if (/book|stationery|pen\b|notebook/.test(low)) return 'Books & Stationery';
+    if (/movie|cinema|pvr|inox|bookmyshow|concert|event/.test(low)) return 'Movies & Events';
+    if (/hotel|resort|stay|airbnb|oyo/.test(low)) return 'Hotels & Stays';
+    if (/gift|present|birthday/.test(low)) return 'Gifts & Occasions';
+    if (/sip\b|mutual fund/.test(low)) return 'Mutual Fund SIP';
+    if (/stock|equity|share/.test(low)) return 'Stocks & Equity';
+    if (/emi\b|loan/.test(low)) return 'Personal Loan EMI';
+    if (/credit card bill/.test(low)) return 'Credit Card Bill';
+    if (/insurance/.test(low)) return 'Health Insurance';
+    return 'Other / Uncategorized';
+  }
+
+  function detectPaymentMethodFromText(text) {
+    const low = String(text || '').toLowerCase();
+    if (/credit\s*card|\bcc\b/.test(low)) return 'Credit Card';
+    if (/debit\s*card|\bdc\b/.test(low)) return 'Debit Card';
+    if (/net\s*bank|neft|imps|rtgs/.test(low)) return 'NetBanking';
+    if (/auto[\s-]?debit|autopay|mandate/.test(low)) return 'Auto-Debit';
+    if (/\bcash\b/.test(low)) return 'Cash';
+    if (/\bupi\b|gpay|google pay|phonepe|paytm|slice/.test(low)) return 'UPI';
+    return state.settings.lastPaymentMethod || 'UPI';
+  }
+
+  function extractDateFromText(text) {
+    const today = Calc.todayStr();
+    const low = String(text || '').toLowerCase();
+    if (/\byesterday\b/.test(low)) {
+      const [y, m, d] = today.split('-').map(Number);
+      const dt = new Date(y, m - 1, d - 1);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+    if (/\btoday\b/.test(low)) return today;
+
+    let m = /\b(20\d{2})[-\/](\d{1,2})[-\/](\d{1,2})\b/.exec(text);
+    if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+
+    m = /\b(\d{1,2})[-\/](\d{1,2})[-\/](20\d{2}|\d{2})\b/.exec(text);
+    if (m) {
+      const dd = Number(m[1]), mm = Number(m[2]);
+      const yy = m[3].length === 2 ? '20' + m[3] : m[3];
+      if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12) return `${yy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+    }
+
+    const months = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
+    m = /\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*(20\d{2}|\d{2})?\b/i.exec(text);
+    if (m) {
+      const dd = m[1].padStart(2, '0');
+      const mm = months[m[2].toLowerCase().slice(0, 3)];
+      const yy = m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : today.slice(0, 4);
+      return `${yy}-${mm}-${dd}`;
+    }
+    return today;
+  }
+
+  function extractAmountPaise(text) {
+    // Strip dates so numbers like 2026 or 20/12 don't get picked as rupee amounts
+    const cleaned = String(text || '')
+      .replace(/\b(20\d{2})\b/g, ' ')
+      .replace(/\b(\d{1,2})[-\/](\d{1,2})[-\/]\d{2,4}\b/g, ' ')
+      .replace(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/gi, ' ');
+
+    let m = /(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d{1,2})?)\s*(k)?/i.exec(cleaned);
+    if (!m) m = /\b([\d,]+(?:\.\d{1,2})?)\s*(k|rs\.?|rupees?|inr)\b/i.exec(cleaned);
+    if (!m) m = /\b(\d[\d,]*(?:\.\d{1,2})?)\b/.exec(cleaned);
+    if (!m) return 0;
+    const base = Number(String(m[1]).replace(/,/g, ''));
+    const mult = (m[2] && m[2].toLowerCase() === 'k') ? 1000 : 1;
+    return (Number.isFinite(base) && base > 0) ? Math.round(base * mult * 100) : 0;
+  }
+
+  function detectEntryType(clauseLow, inheritedType) {
+    // Check explicit savings intent FIRST so "saved 10000 from my salary to emergency fund" is savings, NOT income
+    if (/\b(saved?|savings?|daily sav\w*|round.?up\w*|emergency fund|deposit\w*|put .* in .* saving\w*|moved? .* to .* saving\w*|fd|rd)\b/.test(clauseLow)) {
+      return 'savings';
+    }
+    // Check explicit expense intent
+    if (/\b(spent|spend|paid|pay|bought|buy|ordered|order|purchased|billed|charged)\b/.test(clauseLow)) {
+      return 'expense';
+    }
+    // Check explicit income intent
+    if (/\b(received?|earned?|income|credited|got paid|refund|cashback|reimburs\w*|salary came|salary credited)\b/.test(clauseLow)) {
+      return 'income';
+    }
+    return inheritedType || 'expense';
+  }
+
+  function parseNaturalEntries(rawText) {
+    const original = String(rawText || '').trim();
+    if (!original) return [];
+
+    // Protect commas inside Indian/standard numbers (e.g., 10,000 or 1,25,000) before splitting on commas
+    const protectedText = original.replace(/(\d),(?=\d{2,3}\b)/g, '$1');
+
+    // Split on newlines, semicolons, sentence breaks, commas, and natural English conjunctions
+    const rawClauses = protectedText
+      .split(/\s*(?:\n|;|\.(?!\d)|,|\b(?:and\s+also|also|plus|and\s+then|then)\b|\band\b(?=\s+[^,.;]{0,40}(?:₹|rs\.?|inr|\d)))\s*/i)
+      .map(c => c.trim())
+      .filter(Boolean);
+
+    const entries = [];
+    let currentType = 'expense';
+
+    for (const clause of rawClauses) {
+      const amountPaise = extractAmountPaise(clause);
+      if (amountPaise <= 0) {
+        // Still update inherited type if this clause introduces a new verb (e.g., "and also I saved:")
+        const cl = clause.toLowerCase();
+        if (/\b(saved?|savings?)\b/.test(cl)) currentType = 'savings';
+        else if (/\b(spent|paid|bought|ordered)\b/.test(cl)) currentType = 'expense';
+        else if (/\b(received?|earned?|credited)\b/.test(cl)) currentType = 'income';
+        continue;
+      }
+
+      const type = detectEntryType(clause.toLowerCase(), currentType);
+      currentType = type;
+
+      const category = matchCategoryExact(clause, type);
+      const method = detectPaymentMethodFromText(clause);
+      const date = extractDateFromText(clause);
+
+      entries.push({
+        type,
+        amountPaise,
+        category,
+        method,
+        date,
+        note: clause.slice(0, 80)
+      });
+    }
+
+    return entries;
+  }
+
+  // Backward-compatible helper returning first parsed entry
+  function parseNaturalExpense(rawText) {
+    return parseNaturalEntries(rawText)[0] || null;
+  }
+
+  let activeRecognition = null;
+  let lastParsedNLList = [];
+
+  function bindVoiceEntryCard(root) {
+    const inp = root.querySelector('#nl-text-input');
+    const micBtn = root.querySelector('#btn-nl-mic');
+    const statusEl = root.querySelector('#nl-status');
+    const previewSlot = root.querySelector('#nl-preview-slot');
+    const scanBtn = root.querySelector('#btn-open-bill-scan');
+    if (!inp || !micBtn) return;
+
+    const renderNLPreview = () => {
+      if (!lastParsedNLList.length || !inp.value.trim()) {
+        previewSlot.innerHTML = '';
+        return;
+      }
+      const expSum = lastParsedNLList.filter(e => e.type === 'expense').reduce((a, b) => a + b.amountPaise, 0);
+      const savSum = lastParsedNLList.filter(e => e.type === 'savings').reduce((a, b) => a + b.amountPaise, 0);
+      const incSum = lastParsedNLList.filter(e => e.type === 'income').reduce((a, b) => a + b.amountPaise, 0);
+      const summaryParts = [];
+      if (expSum > 0) summaryParts.push(`Expenses ${Calc.formatINR(expSum)}`);
+      if (savSum > 0) summaryParts.push(`Savings ${Calc.formatINR(savSum)}`);
+      if (incSum > 0) summaryParts.push(`Income +${Calc.formatINR(incSum)}`);
+
+      const rowsHtml = lastParsedNLList.map((p, idx) => {
+        const amtCls = p.type === 'savings' ? 'sav' : (p.type === 'income' ? 'inc' : 'amt');
+        const prefix = p.type === 'income' ? '+' : '';
+        return `
+          <div class="nl-item-row">
+            <div class="nl-item-chips">
+              <span class="nl-chip ${amtCls} tnum">${prefix}${Calc.formatINR(p.amountPaise)}</span>
+              <span class="nl-chip" style="text-transform:capitalize;">${escapeHTML(p.type)}</span>
+              <span class="nl-chip">${escapeHTML(p.category)}</span>
+              <span class="nl-chip">${escapeHTML(p.method)}</span>
+              <span class="nl-chip">${humanDate(p.date)}</span>
+            </div>
+            <div class="nl-item-btns">
+              <button type="button" class="nl-mini-btn" data-nl-edit="${idx}">Edit</button>
+              <button type="button" class="nl-mini-btn" data-nl-remove="${idx}" aria-label="Remove item">×</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const btnLabel = lastParsedNLList.length === 1
+        ? 'Save Entry'
+        : `Save All ${lastParsedNLList.length} Entries`;
+
+      previewSlot.innerHTML = `
+        <div class="nl-preview">
+          <div class="nl-multi-head">
+            <strong style="color:var(--label);">${lastParsedNLList.length} entr${lastParsedNLList.length === 1 ? 'y' : 'ies'} detected</strong>
+            <span class="tnum">${summaryParts.join(' · ')}</span>
+          </div>
+          ${rowsHtml}
+          <div class="nl-actions" style="margin-top:4px;">
+            <button type="button" class="btn-primary-pill" id="btn-nl-save-all">${btnLabel}</button>
+            <button type="button" class="btn-soft" id="btn-nl-clear">Clear</button>
+          </div>
+        </div>
+      `;
+
+      const saveAllBtn = previewSlot.querySelector('#btn-nl-save-all');
+      if (saveAllBtn) {
+        saveAllBtn.addEventListener('click', async () => {
+          if (!lastParsedNLList.length) return;
+          const count = lastParsedNLList.length;
+          for (const item of lastParsedNLList) {
+            state.expenses.push({
+              id: uid('exp'),
+              type: item.type,
+              amountPaise: item.amountPaise,
+              category: item.category,
+              method: item.method,
+              date: item.date,
+              note: item.note
+            });
+          }
+          const latest = lastParsedNLList.map(e => e.date).sort().pop();
+          if (latest) state.selectedYm = Calc.monthKey(latest);
+          state.settings.lastPaymentMethod = lastParsedNLList[lastParsedNLList.length - 1].method;
+          lastParsedNLList = [];
+          await saveState();
+          render();
+          showToast(count === 1 ? 'Saved 1 entry' : `Saved ${count} entries`);
+        });
+      }
+
+      const clearBtn = previewSlot.querySelector('#btn-nl-clear');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          inp.value = '';
+          lastParsedNLList = [];
+          renderNLPreview();
+        });
+      }
+
+      previewSlot.querySelectorAll('[data-nl-remove]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          lastParsedNLList.splice(Number(btn.dataset.nlRemove), 1);
+          renderNLPreview();
+        });
+      });
+
+      previewSlot.querySelectorAll('[data-nl-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = lastParsedNLList[Number(btn.dataset.nlEdit)];
+          if (!item) return;
+          openExpenseModal();
+          selectedEntryType = item.type;
+          selectedCategory = item.category;
+          selectedMethod = item.method;
+          document.getElementById('exp-amount').value = (item.amountPaise / 100).toString();
+          document.getElementById('exp-date').value = item.date;
+          document.getElementById('exp-note').value = item.note;
+          syncEntryTypeUI();
+          renderPaymentChips();
+          renderRecentCategoryChips();
+          renderCategoryBrowser('');
+        });
+      });
+    };
+
+    const updatePreview = () => {
+      lastParsedNLList = parseNaturalEntries(inp.value);
+      renderNLPreview();
+    };
+
+    inp.addEventListener('input', updatePreview);
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && lastParsedNLList.length > 0) {
+        e.preventDefault();
+        const saveAllBtn = previewSlot.querySelector('#btn-nl-save-all');
+        if (saveAllBtn) saveAllBtn.click();
+      }
+    });
+
+    root.querySelectorAll('[data-nl-ex]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        inp.value = btn.dataset.nlEx;
+        updatePreview();
+        inp.focus();
+      });
+    });
+
+    if (scanBtn) {
+      scanBtn.addEventListener('click', () => openBillScanModal());
+    }
+
+    micBtn.addEventListener('click', () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        statusEl.textContent = 'Voice input is not supported in this browser—type naturally in English above.';
+        statusEl.className = 'nl-status';
+        inp.focus();
+        return;
+      }
+      if (activeRecognition) {
+        activeRecognition.stop();
+        activeRecognition = null;
+        micBtn.classList.remove('listening');
+        statusEl.textContent = '';
+        statusEl.className = 'nl-status';
+        return;
+      }
+      const rec = new SR();
+      rec.lang = 'en-IN';
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      activeRecognition = rec;
+      micBtn.classList.add('listening');
+      statusEl.textContent = 'Listening… speak one or multiple expenses/savings in English';
+      statusEl.className = 'nl-status listening';
+
+      rec.onresult = (event) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        inp.value = transcript.trim();
+        updatePreview();
+      };
+      rec.onerror = (event) => {
+        statusEl.textContent = event.error === 'not-allowed'
+          ? 'Microphone access blocked. Allow mic permission in browser settings.'
+          : 'Could not hear clearly—try again or type above.';
+        statusEl.className = 'nl-status';
+      };
+      rec.onend = () => {
+        activeRecognition = null;
+        micBtn.classList.remove('listening');
+        if (statusEl.classList.contains('listening')) {
+          statusEl.textContent = lastParsedNLList.length
+            ? `Found ${lastParsedNLList.length} entr${lastParsedNLList.length === 1 ? 'y' : 'ies'} — review and tap Save.`
+            : '';
+          statusEl.className = 'nl-status';
+        }
+      };
+      try {
+        rec.start();
+      } catch (_) {
+        activeRecognition = null;
+        micBtn.classList.remove('listening');
+      }
+    });
+  }
+
+  // Lazy-load external CDN script only when user scans a bill (keeps initial load instant)
+  function loadExternalScript(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) return resolve();
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Could not load scanner library (check internet connection).'));
+      document.head.appendChild(s);
+    });
+  }
+
+  function parseBillText(rawText) {
+    const text = String(rawText || '').replace(/\r/g, '\n');
+    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+
+    // Find best total amount
+    const amtPattern = /(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d{1,2})?)/gi;
+    let bestAmount = 0;
+    const priorityLines = lines.filter(l => /(grand\s*total|net\s*payable|amount\s*payable|total\s*payable|total\s*amount|bill\s*total|amount\s*due|balance\s*due|\btotal\b)/i.test(l) && !/sub\s*total|tax\s*total|gst|cgst|sgst|qty|items/i.test(l));
+    const extractMaxOnLine = (line) => {
+      let best = 0, m;
+      amtPattern.lastIndex = 0;
+      while ((m = amtPattern.exec(line)) !== null) {
+        const val = Number(m[1].replace(/,/g, ''));
+        if (Number.isFinite(val) && val > 0 && val < 10000000) {
+          if (val > best) best = val;
+        }
+      }
+      return best;
+    };
+    for (const pl of priorityLines.reverse()) {
+      const v = extractMaxOnLine(pl);
+      if (v > 0) { bestAmount = v; break; }
+    }
+    if (bestAmount === 0) {
+      const decMatches = text.match(/\b\d{1,3}(?:,\d{2,3})*\.\d{2}\b|\b\d+\.\d{2}\b/g) || [];
+      const vals = decMatches.map(s => Number(s.replace(/,/g, ''))).filter(v => Number.isFinite(v) && v > 0 && v < 500000);
+      if (vals.length) bestAmount = Math.max(...vals);
+    }
+
+    // Merchant guess: first meaningful line without invoice/date boilerplate
+    let merchant = '';
+    for (const l of lines.slice(0, 6)) {
+      if (l.length >= 3 && l.length <= 42 && !/tax invoice|invoice|receipt|gstin|phone|tel|date|bill no|cash memo/i.test(l) && !/^\d+$/.test(l)) {
+        merchant = l;
+        break;
+      }
+    }
+
+    const category = matchCategoryExact(`${merchant} ${text}`, 'expense');
+    const method = detectPaymentMethodFromText(text);
+    const date = extractDateFromText(text);
+
+    return {
+      amountPaise: Math.round(bestAmount * 100),
+      date,
+      category,
+      method,
+      note: merchant ? `Bill: ${merchant}` : 'Scanned purchase bill',
+      rawText: text.slice(0, 4000)
+    };
+  }
+
+  function populateBillSelects(selectedCat, selectedMethodVal) {
+    const catSel = document.getElementById('bill-category');
+    catSel.innerHTML = CATEGORY_GROUPS
+      .filter(g => g.type === 'expense')
+      .map(g => `<optgroup label="${escapeHTML(g.name)}">${g.subs.map(s => `<option value="${escapeHTML(s)}" ${s === selectedCat ? 'selected' : ''}>${escapeHTML(s)}</option>`).join('')}</optgroup>`)
+      .join('');
+    const metSel = document.getElementById('bill-method');
+    metSel.innerHTML = PAYMENT_METHODS.map(m => `<option value="${m}" ${m === selectedMethodVal ? 'selected' : ''}>${m}</option>`).join('');
+  }
+
+  function openBillScanModal() {
+    document.getElementById('bill-preview-img').style.display = 'none';
+    document.getElementById('bill-scan-status-wrap').style.display = 'none';
+    document.getElementById('bill-review-form').style.display = 'none';
+    document.getElementById('btn-save-bill').style.display = 'none';
+    document.getElementById('bill-empty-hint').style.display = 'block';
+    populateBillSelects('Other / Uncategorized', state.settings.lastPaymentMethod || 'UPI');
+    openModal('modal-bill-scan');
+  }
+
+  function showBillReview(parsed) {
+    document.getElementById('bill-amount').value = parsed.amountPaise > 0 ? (parsed.amountPaise / 100).toFixed(2) : '';
+    document.getElementById('bill-date').value = parsed.date || Calc.todayStr();
+    populateBillSelects(parsed.category || 'Other / Uncategorized', parsed.method || 'UPI');
+    document.getElementById('bill-note').value = parsed.note || '';
+    document.getElementById('bill-raw-text').value = parsed.rawText || '';
+    document.getElementById('bill-empty-hint').style.display = 'none';
+    document.getElementById('bill-review-form').style.display = 'block';
+    document.getElementById('btn-save-bill').style.display = 'inline-flex';
+  }
+
+  async function runImageOCR(source, statusEl, barEl) {
+    statusEl.textContent = 'Loading OCR scanner (first time only)…';
+    barEl.style.width = '12%';
+    await loadExternalScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    statusEl.textContent = 'Reading bill text…';
+    const result = await window.Tesseract.recognize(source, 'eng', {
+      logger: (m) => {
+        if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+          barEl.style.width = `${Math.round(20 + m.progress * 78)}%`;
+          statusEl.textContent = `Reading bill text… ${Math.round(m.progress * 100)}%`;
+        }
+      }
+    });
+    barEl.style.width = '100%';
+    return result?.data?.text || '';
+  }
+
+  async function handleBillFileSelected(file) {
+    if (!file) return;
+    openModal('modal-bill-scan');
+    const previewImg = document.getElementById('bill-preview-img');
+    const statusWrap = document.getElementById('bill-scan-status-wrap');
+    const statusEl = document.getElementById('bill-scan-status');
+    const barEl = document.getElementById('bill-scan-bar');
+    document.getElementById('bill-empty-hint').style.display = 'none';
+    document.getElementById('bill-review-form').style.display = 'none';
+    document.getElementById('btn-save-bill').style.display = 'none';
+    statusWrap.style.display = 'block';
+    barEl.style.width = '5%';
+
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    if (!isPdf) {
+      previewImg.src = URL.createObjectURL(file);
+      previewImg.style.display = 'block';
+    } else {
+      previewImg.style.display = 'none';
+    }
+
+    try {
+      let extractedText = '';
+      if (isPdf) {
+        statusEl.textContent = 'Loading PDF reader…';
+        barEl.style.width = '15%';
+        await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        statusEl.textContent = 'Extracting text from PDF bill…';
+        const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        const maxPages = Math.min(pdf.numPages, 3);
+        for (let p = 1; p <= maxPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          extractedText += content.items.map(it => it.str).join(' ') + '\n';
+          barEl.style.width = `${Math.round(25 + (p / maxPages) * 45)}%`;
+        }
+        // Scanned image-only PDF fallback -> render page 1 and run OCR
+        if (extractedText.trim().length < 20) {
+          statusEl.textContent = 'Scanned PDF detected — running OCR on page 1…';
+          const page = await pdf.getPage(1);
+          const viewport = page.getViewport({ scale: 1.8 });
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+          previewImg.src = canvas.toDataURL('image/png');
+          previewImg.style.display = 'block';
+          extractedText = await runImageOCR(canvas, statusEl, barEl);
+        }
+      } else {
+        extractedText = await runImageOCR(file, statusEl, barEl);
+      }
+
+      const parsed = parseBillText(extractedText);
+      statusEl.textContent = parsed.amountPaise > 0
+        ? 'Bill scanned — review amount & category below.'
+        : 'Could not auto-detect total — enter amount below and save.';
+      barEl.style.width = '100%';
+      showBillReview(parsed);
+    } catch (err) {
+      statusEl.textContent = `Auto-scan unavailable (${err.message || 'error'}). Enter bill details manually below.`;
+      barEl.style.width = '100%';
+      showBillReview({
+        amountPaise: 0,
+        date: Calc.todayStr(),
+        category: 'Other / Uncategorized',
+        method: state.settings.lastPaymentMethod || 'UPI',
+        note: file.name.replace(/\.[^.]+$/, '').slice(0, 50),
+        rawText: ''
+      });
+    }
+  }
+
+  let billCameraStream = null;
+  let billCameraFacing = 'environment';
+
+  function stopBillCamera() {
+    if (billCameraStream) {
+      billCameraStream.getTracks().forEach(t => t.stop());
+      billCameraStream = null;
+    }
+    const vid = document.getElementById('bill-camera-video');
+    if (vid) vid.srcObject = null;
+    const wrap = document.getElementById('bill-camera-wrap');
+    if (wrap) wrap.style.display = 'none';
+  }
+
+  async function startBillCamera() {
+    const fallbackInput = document.getElementById('bill-camera-input');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast('Live camera unavailable — opening file picker');
+      fallbackInput.value = '';
+      fallbackInput.click();
+      return;
+    }
+    stopBillCamera();
+    document.getElementById('bill-empty-hint').style.display = 'none';
+    document.getElementById('bill-preview-img').style.display = 'none';
+    document.getElementById('bill-review-form').style.display = 'none';
+    document.getElementById('bill-scan-status-wrap').style.display = 'none';
+    document.getElementById('btn-save-bill').style.display = 'none';
+    const wrap = document.getElementById('bill-camera-wrap');
+    const vid = document.getElementById('bill-camera-video');
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: billCameraFacing }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        audio: false
+      });
+      billCameraStream = stream;
+      vid.srcObject = stream;
+      wrap.style.display = 'block';
+      await vid.play();
+    } catch (err) {
+      stopBillCamera();
+      const msg = (err && err.name === 'NotAllowedError')
+        ? 'Camera permission denied — allow camera in browser settings or upload a photo.'
+        : 'Could not open live camera — opening file picker.';
+      showToast(msg);
+      document.getElementById('bill-empty-hint').style.display = 'block';
+      if (!err || err.name !== 'NotAllowedError') {
+        fallbackInput.value = '';
+        fallbackInput.click();
+      }
+    }
+  }
+
+  document.getElementById('btn-bill-camera').addEventListener('click', startBillCamera);
+  document.getElementById('btn-camera-cancel').addEventListener('click', () => {
+    stopBillCamera();
+    document.getElementById('bill-empty-hint').style.display = 'block';
+  });
+  document.getElementById('btn-camera-flip').addEventListener('click', () => {
+    billCameraFacing = billCameraFacing === 'environment' ? 'user' : 'environment';
+    startBillCamera();
+  });
+  document.getElementById('btn-camera-snap').addEventListener('click', () => {
+    const vid = document.getElementById('bill-camera-video');
+    if (!vid || !vid.videoWidth) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = vid.videoWidth;
+    canvas.height = vid.videoHeight;
+    canvas.getContext('2d').drawImage(vid, 0, 0, canvas.width, canvas.height);
+    stopBillCamera();
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const photoFile = new File([blob], `bill-${Date.now()}.jpg`, { type: 'image/jpeg' });
+      handleBillFileSelected(photoFile);
+    }, 'image/jpeg', 0.92);
+  });
+  document.getElementById('btn-bill-file').addEventListener('click', () => {
+    stopBillCamera();
+    const inp = document.getElementById('bill-file-input');
+    inp.value = '';
+    inp.click();
+  });
+  document.getElementById('bill-camera-input').addEventListener('change', (e) => handleBillFileSelected(e.target.files?.[0]));
+  document.getElementById('bill-file-input').addEventListener('change', (e) => handleBillFileSelected(e.target.files?.[0]));
+  document.getElementById('btn-save-bill').addEventListener('click', async () => {
+    const amountPaise = Calc.toPaise(document.getElementById('bill-amount').value);
+    if (amountPaise <= 0) {
+      showToast('Enter the bill amount greater than ₹0');
+      document.getElementById('bill-amount').focus();
+      return;
+    }
+    const date = document.getElementById('bill-date').value || Calc.todayStr();
+    const category = document.getElementById('bill-category').value;
+    const method = document.getElementById('bill-method').value;
+    const note = document.getElementById('bill-note').value.trim() || 'Scanned purchase bill';
+
+    state.expenses.push({ id: uid('bill'), type: 'expense', amountPaise, category, method, date, note });
+    state.selectedYm = Calc.monthKey(date);
+    state.settings.lastPaymentMethod = method;
+    await saveState();
+    closeModal('modal-bill-scan');
+    render();
+    showToast(`Saved bill ${Calc.formatINR(amountPaise)} · ${category}`);
   });
 
   /* =====================================================================
