@@ -1439,6 +1439,7 @@
             <option value="quarterly">Quarterly</option>
             <option value="yearly">Yearly</option>
             <option value="weekly">Weekly</option>
+            <option value="daily">Daily</option>
           </select>
         </div>
       </div>
@@ -1921,6 +1922,7 @@
 
     monthlyEquivalentPaise(amountPaise, frequency) {
       switch (frequency) {
+        case 'daily':     return amountPaise * 30;
         case 'weekly':    return Math.round((amountPaise * 52) / 12);
         case 'quarterly': return Math.round(amountPaise / 3);
         case 'yearly':    return Math.round(amountPaise / 12);
@@ -1956,7 +1958,9 @@
     advanceDueDate(dateStr, freq) {
       const [y, m, d] = dateStr.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
-      if (freq === 'weekly') {
+      if (freq === 'daily') {
+        dt.setDate(dt.getDate() + 1);
+      } else if (freq === 'weekly') {
         dt.setDate(dt.getDate() + 7);
       } else if (freq === 'quarterly') {
         dt.setMonth(dt.getMonth() + 3);
@@ -2050,7 +2054,7 @@
         : null;
 
       // Active recurring monthly committed outflow
-      const activeRec = recurring.filter(r => r.active !== false);
+      const activeRec = recurring.filter(r => r.active !== false && !r.isSavings && CAT_INDEX[r.category]?.type !== 'savings');
       const monthlyCommitted = activeRec.reduce((acc, r) => acc + this.monthlyEquivalentPaise(r.amountPaise, r.frequency), 0);
 
       // Fixed logged this month (linked to recurring)
@@ -2520,6 +2524,58 @@
   }
 
   function renderOverview(el) {
+    if (state.expenses.length === 0) {
+      el.innerHTML = `
+        <div class="card hero-card" style="text-align:center; padding:40px 24px;">
+          <div style="width:52px; height:52px; border-radius:16px; background:var(--surface-2); color:var(--label-primary); display:inline-flex; align-items:center; justify-content:center; margin-bottom:14px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div style="font-size:20px; font-weight:600; letter-spacing:-0.02em; color:var(--label-primary); margin-bottom:6px;">Upload Your Bank Statement</div>
+          <div style="font-size:13.5px; color:var(--label-secondary); max-width:420px; margin:0 auto 20px; line-height:1.5;">
+            Drop your Excel (<code>.xlsx</code>) or <code>.csv</code> statement to populate expenses, savings, and autopays automatically. Everything runs 100% locally on your device—nothing is uploaded to any server.
+          </div>
+          <div id="onboarding-dropzone" style="border:1.5px dashed var(--sep-strong, rgba(128,128,128,0.35)); border-radius:16px; padding:26px 16px; max-width:440px; margin:0 auto 18px; cursor:pointer; transition:border-color 0.15s var(--ease);">
+            <button type="button" class="btn-primary-pill" id="btn-onboarding-upload" style="margin:0 auto;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Choose Statement (.xlsx / .csv)</span>
+            </button>
+            <div style="margin-top:10px; font-size:12px; color:var(--label-tertiary);">Or drag &amp; drop your file here</div>
+          </div>
+          <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--label-tertiary);">
+            <span>ATM withdrawals excluded</span>
+            <span>·</span>
+            <span>Self transfers excluded</span>
+            <span>·</span>
+            <span>Daily savers &amp; interest in Savings</span>
+          </div>
+          <div style="margin-top:18px;">
+            <button type="button" class="link-btn-muted" id="btn-onboarding-manual">Or add an expense manually</button>
+          </div>
+        </div>
+      `;
+      const triggerPick = () => {
+        const inp = document.getElementById('slice-file-input');
+        inp.value = '';
+        inp.click();
+      };
+      const upBtn = el.querySelector('#btn-onboarding-upload');
+      const dz = el.querySelector('#onboarding-dropzone');
+      if (upBtn) upBtn.addEventListener('click', (e) => { e.stopPropagation(); triggerPick(); });
+      if (dz) {
+        dz.addEventListener('click', triggerPick);
+        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.style.borderColor = 'var(--label-primary)'; });
+        dz.addEventListener('dragleave', () => { dz.style.borderColor = ''; });
+        dz.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dz.style.borderColor = '';
+          const f = e.dataTransfer?.files?.[0];
+          if (f) handleSliceFileSelected(f);
+        });
+      }
+      const manBtn = el.querySelector('#btn-onboarding-manual');
+      if (manBtn) manBtn.addEventListener('click', () => openExpenseModal());
+      return;
+    }
     const s = Calc.computeMonthSummary(state.selectedYm, state.expenses, state.recurring);
     const curYm = Calc.todayStr().slice(0, 7);
 
@@ -2811,7 +2867,10 @@
   function renderRecurring(el) {
     const active = state.recurring.filter(r => r.active !== false);
     const paused = state.recurring.filter(r => r.active === false);
-    const monthlyTotal = active.reduce((a, r) => a + Calc.monthlyEquivalentPaise(r.amountPaise, r.frequency), 0);
+    const activeExp = active.filter(r => !r.isSavings && CAT_INDEX[r.category]?.type !== 'savings');
+    const activeSav = active.filter(r => r.isSavings || CAT_INDEX[r.category]?.type === 'savings');
+    const monthlyTotal = activeExp.reduce((a, r) => a + Calc.monthlyEquivalentPaise(r.amountPaise, r.frequency), 0);
+    const monthlySavingsRec = activeSav.reduce((a, r) => a + Calc.monthlyEquivalentPaise(r.amountPaise, r.frequency), 0);
     const yearlyTotal = monthlyTotal * 12;
 
     const sortedActive = [...active]
@@ -2864,7 +2923,7 @@
         <div class="kpi-card">
           <div class="eyebrow">Annualized Outflow</div>
           <div class="kpi-val tnum" style="font-size:24px;">${Calc.formatINR(yearlyTotal)}</div>
-          <div class="kpi-note">Exact normalized projection</div>
+          <div class="kpi-note">Expense outflow${monthlySavingsRec > 0 ? ` · Savings autopays: ${Calc.formatINR(monthlySavingsRec)}/mo` : ''}</div>
         </div>
       </div>
 
@@ -3802,7 +3861,7 @@
       if (low.includes('salary')) return { type: 'income', category: 'Salary', method: 'NetBanking', amountPaise, note: cleanSliceNote(d) };
       return { type: 'income', category: 'Other Income', method: 'UPI', amountPaise, note: cleanSliceNote(d) };
     }
-    if (d.startsWith('ATM-Debit-') || low.includes('cash withdrawal')) return { type: 'expense', category: 'ATM / Cash Withdrawal', method: 'Debit Card', amountPaise, note: cleanSliceNote(d) };
+    if (d.startsWith('ATM-Debit-') || low.includes('cash withdrawal')) return { type: 'transfer', category: 'ATM / Cash Withdrawal', method: 'Debit Card', amountPaise, note: cleanSliceNote(d), direction: 'out' };
     if (low.includes('account transfer-debit-') && low.includes('depos')) return { type: 'savings', category: 'FD / RD / Deposit', method: 'Auto-Debit', amountPaise, note: 'Deposit Transfer', direction: 'in' };
     if (d.startsWith('Account Transfer-Debit-') || /^\d{10,14}-(Payment|Bill payment)/.test(d)) {
       if (low.includes('bill')) return { type: 'expense', category: 'Credit Card Bill', method: 'Auto-Debit', amountPaise, note: 'Bill Payment' };
@@ -3837,6 +3896,49 @@
     if (/fone fix|mobile repair|electronics|gadget/.test(low)) return { type:'expense', category:'Electronics & Gadgets', method:'UPI', amountPaise, note };
     if (/bookmyshow|pvr|inox|cinema|movie|theatre|concert|event/.test(low)) return { type:'expense', category:'Movies & Events', method:'UPI', amountPaise, note };
     return { type: 'expense', category: 'Other / Uncategorized', method: 'UPI', amountPaise, note };
+  }
+
+  let pendingDetectedAutopays = [];
+  function detectAutopaysFromRows(rawItems) {
+    const groups = {};
+    for (const it of rawItems) {
+      if (it.amountPaise <= 1000) continue; // ignore ₹1-₹10 verification mandates
+      const low = (it.rawDetails || '').toLowerCase();
+      const isExplicit = /autopay|auto-pay|mandate|subscription|monthly autopay/.test(low);
+      const isRecurringKnown = it.type === 'expense' && /netflix|spotify|youtube|payrentz|rentickle|airtel|jio|hotstar|prime video|openai|chatgpt|icloud|google play/.test(low);
+      if (!isExplicit && !isRecurringKnown && it.type !== 'expense') continue;
+      const key = `${(it.note || '').toUpperCase().trim()}|${it.amountPaise}`;
+      if (!groups[key]) groups[key] = { note: it.note, category: it.category, method: it.method, amountPaise: it.amountPaise, dates: [], explicit: false, known: false };
+      groups[key].dates.push(it.date);
+      if (isExplicit) groups[key].explicit = true;
+      if (isRecurringKnown) groups[key].known = true;
+    }
+
+    const existingNames = new Set(state.recurring.map(r => (r.name || '').toLowerCase().trim()));
+    const detected = [];
+    for (const g of Object.values(groups)) {
+      const uniqMonths = new Set(g.dates.map(d => d.slice(0, 7)));
+      if (!g.explicit && !(uniqMonths.size >= 2 && (g.known || g.amountPaise >= 9900))) continue;
+      const cleanName = (g.note || g.category).replace(/\s+/g, ' ').trim().slice(0, 32);
+      if (!cleanName || /self transfer|atm withdrawal|account transfer|upi/i.test(cleanName)) continue;
+      const already = [...existingNames].some(n => n === cleanName.toLowerCase() || (n.length >= 4 && cleanName.toLowerCase().includes(n)) || (cleanName.length >= 4 && n.includes(cleanName.toLowerCase())));
+      if (already) continue;
+      existingNames.add(cleanName.toLowerCase());
+      const latestDate = g.dates.slice().sort().pop();
+      detected.push({
+        id: uid('rec'),
+        name: cleanName,
+        amountPaise: g.amountPaise,
+        frequency: 'monthly',
+        nextDue: Calc.advanceDueDate(latestDate, 'monthly'),
+        category: g.category,
+        method: g.explicit ? 'Auto-Debit' : g.method,
+        autopay: g.explicit || g.known,
+        active: true,
+        isSavings: false
+      });
+    }
+    return detected;
   }
 
   function txFingerprint(e) {
@@ -3893,6 +3995,7 @@
       let sumExp = 0, sumSav = 0, sumTrf = 0, sumInc = 0;
       let newExp = 0, newSav = 0, newTrf = 0, newInc = 0;
       const newItems = [];
+      const rawForAutopay = [];
 
       for (let i = hdrIdx + 1; i < rows.length; i++) {
         const r = rows[i];
@@ -3913,6 +4016,7 @@
         parsedCount++;
 
         const cls = classifySliceRow(details, debitPaise, creditPaise);
+        rawForAutopay.push({ date: isoDate, amountPaise: cls.amountPaise, type: cls.type, category: cls.category, method: cls.method, note: cls.note, rawDetails: details });
         const item = {
           id: uid('imp'),
           type: cls.type,
@@ -3937,14 +4041,16 @@
       }
 
       pendingSliceEntries = newItems;
+      pendingDetectedAutopays = detectAutopaysFromRows(rawForAutopay);
       body.innerHTML = `
         <div class="eyebrow" style="margin-bottom:8px;">${escapeHTML(file.name)}</div>
         <div class="setting-group">
           <div class="setting-row"><span class="setting-label">Transactions Read</span><strong class="tnum">${parsedCount}</strong></div>
           <div class="setting-row"><span class="setting-label">Duplicates Skipped</span><span class="tnum" style="color:var(--label-secondary);">${dupes}</span></div>
-          <div class="setting-row"><span class="setting-label">New Expenses (incl. ATM)</span><span class="tnum">${newExp} · ${Calc.formatINR(sumExp)}</span></div>
+          <div class="setting-row"><span class="setting-label">New Expenses (ATM excluded)</span><span class="tnum">${newExp} · ${Calc.formatINR(sumExp)}</span></div>
           <div class="setting-row"><span class="setting-label">New Savings &amp; Interest</span><span class="tnum" style="color:var(--positive);">${newSav} · ${Calc.formatINR(sumSav)}</span></div>
-          <div class="setting-row"><span class="setting-label">New Self Transfers (excluded)</span><span class="tnum" style="color:var(--label-secondary);">${newTrf} · ${Calc.formatINR(sumTrf)}</span></div>
+          <div class="setting-row"><span class="setting-label">New ATM &amp; Self Transfers (excluded)</span><span class="tnum" style="color:var(--label-secondary);">${newTrf} · ${Calc.formatINR(sumTrf)}</span></div>
+          <div class="setting-row"><span class="setting-label">New Autopays Detected</span><span class="tnum">${pendingDetectedAutopays.length}</span></div>
           <div class="setting-row"><span class="setting-label">New Income / Refunds</span><span class="tnum">${newInc} · ${Calc.formatINR(sumInc)}</span></div>
         </div>
         <div style="margin-top:10px; font-size:12px; color:var(--label-secondary); line-height:1.45;">
@@ -3973,25 +4079,30 @@
     if (!pendingSliceEntries.length) return;
     const count = pendingSliceEntries.length;
     state.expenses.push(...pendingSliceEntries);
+    if (pendingDetectedAutopays.length > 0) {
+      state.recurring.push(...pendingDetectedAutopays);
+    }
+    const apCount = pendingDetectedAutopays.length;
     const latestDate = pendingSliceEntries.map(e => e.date).sort().pop();
     if (latestDate) state.selectedYm = Calc.monthKey(latestDate);
     pendingSliceEntries = [];
+    pendingDetectedAutopays = [];
     await saveState();
     closeModal('modal-slice-import');
     render();
-    showToast(`Imported ${count} entries`);
+    showToast(`Imported ${count} entries` + (apCount > 0 ? ` · ${apCount} autopay(s) added` : ''));
   });
 
   /* =====================================================================
    * 13. BOOT
    * ===================================================================== */
-  const IMPORTED_SEED = {"app": "Ledger INR", "version": 1, "exportedAt": "2026-12-23T12:48:00+05:30", "expenses": [], "recurring": [], "settings": {"budgetPaise": 0, "theme": "system", "showPaise": true, "lastPaymentMethod": "UPI"}, "meta": {"isSample": false, "sampleDismissed": true, "importVersion": "blank_public_v1", "recentCats": ["Groceries & Supermarket", "Food Delivery", "Cafes & Tea/Coffee", "Metro & Local Train", "Quick Commerce", "Auto & Cab Rides", "Clothing & Apparel", "Mobile Recharge"]}};
+  const IMPORTED_SEED = {"app": "Ledger INR", "version": 1, "exportedAt": "2026-12-23T14:20:00+05:30", "expenses": [], "recurring": [{"id": "rec_rent_cash", "name": "Rent (Cash)", "amountPaise": 1450000, "frequency": "monthly", "nextDue": "2027-01-02", "category": "House Rent", "method": "Cash", "autopay": false, "active": true, "isSavings": false}, {"id": "rec_payrentz", "name": "PayRentz", "amountPaise": 121500, "frequency": "monthly", "nextDue": "2027-01-01", "category": "Furniture & Appliance Rental", "method": "UPI", "autopay": true, "active": true, "isSavings": false}, {"id": "rec_airtel", "name": "Airtel", "amountPaise": 55000, "frequency": "monthly", "nextDue": "2027-01-07", "category": "Mobile Recharge", "method": "Auto-Debit", "autopay": true, "active": true, "isSavings": false}, {"id": "rec_rentickle", "name": "Rentickle", "amountPaise": 38000, "frequency": "monthly", "nextDue": "2027-01-01", "category": "Furniture & Appliance Rental", "method": "Auto-Debit", "autopay": true, "active": true, "isSavings": false}, {"id": "rec_daily_saver", "name": "Daily Saver → Emergency Fund", "amountPaise": 5000, "frequency": "daily", "nextDue": "2026-12-24", "category": "Emergency Fund", "method": "Auto-Debit", "autopay": true, "active": true, "isSavings": true}, {"id": "rec_monthly_saver", "name": "Monthly Saver → Emergency Fund", "amountPaise": 1000000, "frequency": "monthly", "nextDue": "2027-01-01", "category": "Emergency Fund", "method": "Auto-Debit", "autopay": true, "active": true, "isSavings": true}], "settings": {"budgetPaise": 0, "theme": "system", "showPaise": true, "lastPaymentMethod": "UPI"}, "meta": {"isSample": false, "sampleDismissed": true, "importVersion": "upload_first_v5", "recentCats": ["Groceries & Supermarket", "Food Delivery", "Cafes & Tea/Coffee", "Metro & Local Train", "Quick Commerce", "Auto & Cab Rides", "Clothing & Apparel", "Mobile Recharge"]}};
 
   (async function init() {
     const saved = await loadState();
     if (saved && Array.isArray(saved.expenses)) {
       state.expenses = saved.expenses || [];
-      state.recurring = saved.recurring || [];
+      state.recurring = (saved.recurring && saved.recurring.length > 0) ? saved.recurring : IMPORTED_SEED.recurring;
       if (saved.settings) state.settings = { ...state.settings, ...saved.settings };
       if (saved.meta) state.meta = { ...state.meta, ...saved.meta };
     } else {
