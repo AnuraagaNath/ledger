@@ -3989,7 +3989,7 @@
 
   (async function init() {
     const saved = await loadState();
-    if (saved && saved.meta && saved.meta.importVersion === IMPORTED_SEED.meta.importVersion) {
+    if (saved && Array.isArray(saved.expenses)) {
       state.expenses = saved.expenses || [];
       state.recurring = saved.recurring || [];
       if (saved.settings) state.settings = { ...state.settings, ...saved.settings };
