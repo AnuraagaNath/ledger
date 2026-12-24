@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactElement } from 'react';
 import { parseBillText } from '@core/billParser';
 import { formatINR } from '@core/money';
 import { parseNaturalEntries } from '@core/nlp';
@@ -23,7 +23,7 @@ export function QuickAdd({
   speech,
   scanner,
   onSubmit,
-}: QuickAddProps) {
+}: QuickAddProps): ReactElement {
   const [input, setInput] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [scanStatus, setScanStatus] = useState<string | null>(null);
@@ -34,7 +34,7 @@ export function QuickAdd({
     [input, today, defaultMethod],
   );
 
-  async function handleSave() {
+  async function handleSave(): Promise<void> {
     if (previewDrafts.length === 0) return;
     const saved = await onSubmit(previewDrafts);
     if (saved) {
@@ -43,7 +43,7 @@ export function QuickAdd({
     }
   }
 
-  async function handleVoiceToggle() {
+  async function handleVoiceToggle(): Promise<void> {
     if (isListening) {
       speech.stopListening();
       setIsListening(false);
@@ -64,7 +64,7 @@ export function QuickAdd({
     }
   }
 
-  async function handleFileScan(event: React.ChangeEvent<HTMLInputElement>) {
+  async function handleFileScan(event: React.ChangeEvent<HTMLInputElement>): Promise<void> {
     const file = event.target.files?.[0];
     if (!file) return;
     setScanStatus('Reading bill…');
@@ -98,11 +98,7 @@ export function QuickAdd({
               {isListening ? 'Stop Voice' : 'Voice'}
             </button>
           )}
-          <button
-            type="button"
-            className="btn"
-            onClick={() => fileInputRef.current?.click()}
-          >
+          <button type="button" className="btn" onClick={() => fileInputRef.current?.click()}>
             Scan Bill
           </button>
           <input
@@ -137,7 +133,9 @@ export function QuickAdd({
       )}
 
       <div className="row" style={{ marginTop: 10, justifyContent: 'space-between' }}>
-        <span className="tx-sub">{scanStatus ?? 'Add one or multiple expenses and savings together.'}</span>
+        <span className="tx-sub">
+          {scanStatus ?? 'Add one or multiple expenses and savings together.'}
+        </span>
         <button
           type="button"
           className="btn btn-primary"

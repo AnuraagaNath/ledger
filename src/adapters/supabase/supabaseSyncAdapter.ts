@@ -11,7 +11,7 @@ import type {
   Result,
   ThemePreference,
   Transaction,
-  TransactionDirection,
+  TransferDirection,
   TransactionType,
   UserSettings,
   YearMonth,
@@ -22,7 +22,7 @@ interface TransactionRow {
   id: string;
   idempotency_key: string;
   type: TransactionType;
-  direction: TransactionDirection | null;
+  direction: TransferDirection | null;
   amount_paise: number | string;
   category: string;
   method: PaymentMethod;
@@ -81,6 +81,10 @@ export class SupabaseSyncAdapter implements SyncPort {
   }
 
   async getCurrentUserId(): Promise<string | null> {
+    const { data: sessionData } = await this.client.auth.getSession();
+    if (sessionData.session?.user?.id) {
+      return sessionData.session.user.id;
+    }
     const { data } = await this.client.auth.getUser();
     return data.user?.id ?? null;
   }
@@ -184,9 +188,12 @@ export class SupabaseSyncAdapter implements SyncPort {
       this.client.from('user_settings').select('*').eq('user_id', userId).maybeSingle(),
     ]);
 
-    if (txRes.error) return err({ code: 'SYNC_ERROR', message: txRes.error.message, cause: txRes.error });
-    if (recRes.error) return err({ code: 'SYNC_ERROR', message: recRes.error.message, cause: recRes.error });
-    if (setRes.error) return err({ code: 'SYNC_ERROR', message: setRes.error.message, cause: setRes.error });
+    if (txRes.error)
+      return err({ code: 'SYNC_ERROR', message: txRes.error.message, cause: txRes.error });
+    if (recRes.error)
+      return err({ code: 'SYNC_ERROR', message: recRes.error.message, cause: recRes.error });
+    if (setRes.error)
+      return err({ code: 'SYNC_ERROR', message: setRes.error.message, cause: setRes.error });
 
     const txRows = (txRes.data ?? []) as TransactionRow[];
     const recRows = (recRes.data ?? []) as RecurringRow[];

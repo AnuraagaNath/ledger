@@ -158,7 +158,14 @@ export function computeMonthSummary(
 
   const byGroup = new Map<
     string,
-    { id: string; name: string; icon: CategoryIcon; total: number; count: number; subs: Record<string, number> }
+    {
+      id: string;
+      name: string;
+      icon: CategoryIcon;
+      total: number;
+      count: number;
+      subs: Record<string, number>;
+    }
   >();
   const byMethod = new Map<PaymentMethod, number>();
 

@@ -32,6 +32,7 @@
    - **CDN Edge Delivery & Observability:** Serve static web bundles from CDN/GitHub Pages with immutable hashed assets; track p95 latency, error rate, sync lag, and structured logs (never logging PII or bank account numbers).
 5. **Zero-Trust Multi-Tenant Security**  
    Enforce Row Level Security (`auth.uid() = user_id` for `SELECT`, `INSERT`, `UPDATE`, `DELETE`) on every user-owned table. Never ship service-role keys, OAuth secrets, or bank header PII in client bundles or logs.
+   Partition browser snapshots by authenticated user and reject sync when the snapshot owner differs from the active session. Bundle scanner workers and language data from pinned dependencies; do not execute scanner code from runtime CDNs.
 6. **Schema-Validated Boundaries & Explicit Failures**  
    Validate all external data (user input, CSV/XLSX rows, OCR text, cache reads, API responses) before entering domain state. No silent `catch {}` blocks; return typed `Result<T, AppError>` where failures are expected.
 7. **Product-First UX (Third-Party Ready)**  
@@ -44,22 +45,25 @@
 Different runtimes require their native standard tooling:
 
 ### Frontend / TypeScript & React (`src/`)
-| Concern | Tool | Config File | Rule |
-|---|---|---|---|
-| **Formatting** | **Prettier** *(JS/TS equivalent of `black`)* | `.prettierrc.json` | 100-col max, 2-space indent, single quotes, trailing commas |
-| **Linting** | **ESLint** | `eslint.config.js` | Strict TS rules, no `any`, no unused vars, React hooks rules |
-| **Import Boundaries** | **ESLint `no-restricted-imports`** | `eslint.config.js` | Enforces `core` → `ports` → `application` → `adapters` → `ui` |
-| **Type Safety** | **TypeScript (`tsc --noEmit`)** | `tsconfig.json` | `strict: true`, `noUncheckedIndexedAccess: true` |
-| **Unit Testing** | **Vitest** | `package.json` | Pure tests for all `src/core/` and `src/application/` modules |
+
+| Concern               | Tool                                         | Config File        | Rule                                                          |
+| --------------------- | -------------------------------------------- | ------------------ | ------------------------------------------------------------- |
+| **Formatting**        | **Prettier** _(JS/TS equivalent of `black`)_ | `.prettierrc.json` | 100-col max, 2-space indent, single quotes, trailing commas   |
+| **Linting**           | **ESLint**                                   | `eslint.config.js` | Strict TS rules, no `any`, no unused vars, React hooks rules  |
+| **Import Boundaries** | **ESLint `no-restricted-imports`**           | `eslint.config.js` | Enforces `core` → `ports` → `application` → `adapters` → `ui` |
+| **Type Safety**       | **TypeScript (`tsc --noEmit`)**              | `tsconfig.json`    | `strict: true`, `noUncheckedIndexedAccess: true`              |
+| **Unit Testing**      | **Vitest**                                   | `package.json`     | Pure tests for all `src/core/` and `src/application/` modules |
 
 ### Future Python Backend / Worker Services (`services/`)
+
 When adding Python microservices (e.g., async OCR, analytics, bank statement workers as user count grows):
-| Concern | Tool | Config File | Rule |
-|---|---|---|---|
-| **Formatting** | **Black** | `pyproject.toml` | `line-length = 100`, target Python 3.11+ |
-| **Linting & Import Sort** | **Ruff** | `pyproject.toml` | `E, F, I, B, UP, S, SIM` rules enabled; auto-sort imports |
-| **Import Boundaries** | **import-linter** | `pyproject.toml` | `layers` contract: `domain` → `ports` → `application` → `adapters` → `api` |
-| **Type Safety** | **mypy** | `pyproject.toml` | `strict = true` |
+
+| Concern                   | Tool              | Config File      | Rule                                                                       |
+| ------------------------- | ----------------- | ---------------- | -------------------------------------------------------------------------- |
+| **Formatting**            | **Black**         | `pyproject.toml` | `line-length = 100`, target Python 3.11+                                   |
+| **Linting & Import Sort** | **Ruff**          | `pyproject.toml` | `E, F, I, B, UP, S, SIM` rules enabled; auto-sort imports                  |
+| **Import Boundaries**     | **import-linter** | `pyproject.toml` | `layers` contract: `domain` → `ports` → `application` → `adapters` → `api` |
+| **Type Safety**           | **mypy**          | `pyproject.toml` | `strict = true`                                                            |
 
 ---
 
@@ -119,8 +123,8 @@ ledger-phase1/
 
 - **Ask Before Modifying Behavior or Adding Features:** Present the proposed change, affected layer(s), scale impact, and tradeoffs before editing code outside an approved slice.
 - **Keep Slices Small & Reversible:**
-  1. Rulebook & Architecture Contract *(complete)*
-  2. Scale-Ready DB Migration (`0001_init.sql`) + Pure Core Domain (`src/core/`) + Ports (`src/ports/`) + Application Service (`src/application/`) + Tooling Configs + Tests *(current slice)*
+  1. Rulebook & Architecture Contract _(complete)_
+  2. Scale-Ready DB Migration (`0001_init.sql`) + Pure Core Domain (`src/core/`) + Ports (`src/ports/`) + Application Service (`src/application/`) + Tooling Configs + Tests _(current slice)_
   3. Web & Supabase Adapters (`src/adapters/web/`, `src/adapters/supabase/`) + Offline Outbox
   4. React Design System & Feature Views (`src/ui/`, `src/features/`) + Google Login
   5. GitHub Pages CI/CD Workflow + Load/E2E Verification

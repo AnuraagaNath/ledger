@@ -10,16 +10,22 @@ export type RecurrenceFrequency = 'daily' | 'weekly' | 'monthly' | 'quarterly' |
 export type ThemePreference = 'system' | 'light' | 'dark';
 
 export type PaymentMethod =
-  | 'UPI'
-  | 'Credit Card'
-  | 'Debit Card'
-  | 'Cash'
-  | 'NetBanking'
-  | 'Auto-Debit';
+  'UPI' | 'Credit Card' | 'Debit Card' | 'Cash' | 'NetBanking' | 'Auto-Debit';
 
 export type CategoryIcon =
-  | 'home' | 'utensils' | 'car' | 'repeat' | 'bag' | 'heart' | 'landmark'
-  | 'users' | 'compass' | 'trending' | 'layers' | 'arrowDown' | 'piggy';
+  | 'home'
+  | 'utensils'
+  | 'car'
+  | 'repeat'
+  | 'bag'
+  | 'heart'
+  | 'landmark'
+  | 'users'
+  | 'compass'
+  | 'trending'
+  | 'layers'
+  | 'arrowDown'
+  | 'piggy';
 
 export interface CategoryGroup {
   readonly id: string;
@@ -50,6 +56,7 @@ export interface TransactionDraft {
 export interface Transaction extends TransactionDraft {
   readonly id: EntityId;
   readonly idempotencyKey: IdempotencyKey;
+  readonly createdAt?: string;
   readonly updatedAt: string;
   readonly deletedAt?: string | null;
 }
@@ -88,8 +95,7 @@ export interface AppError {
 }
 
 export type Result<T, E = AppError> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly error: E };
+  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E };
 
 export const ok = <T>(value: T): Result<T, never> => ({ ok: true, value });
 export const err = <E>(error: E): Result<never, E> => ({ ok: false, error });

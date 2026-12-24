@@ -1,11 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": [
-      "ES2022",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
@@ -20,25 +16,12 @@
     "noEmit": true,
     "baseUrl": ".",
     "paths": {
-      "@core/*": [
-        "src/core/*"
-      ],
-      "@ports/*": [
-        "src/ports/*"
-      ],
-      "@application/*": [
-        "src/application/*"
-      ],
-      "@adapters/*": [
-        "src/adapters/*"
-      ],
-      "@ui/*": [
-        "src/ui/*"
-      ]
+      "@core/*": ["src/core/*"],
+      "@ports/*": ["src/ports/*"],
+      "@application/*": ["src/application/*"],
+      "@adapters/*": ["src/adapters/*"],
+      "@ui/*": ["src/ui/*"]
     }
   },
-  "include": [
-    "src",
-    "tests"
-  ]
+  "include": ["src", "tests"]
 }

@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+
+# Build output & caches
+dist/
+dist-ssr/
+*.local
+*.tsbuildinfo
+.eslintcache
+coverage/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Vercel / Hosting
+.vercel/
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+
+# Python (future services/ configured in pyproject.toml)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+
+Microsoft/

@@ -221,7 +221,12 @@ export const CATEGORY_GROUPS: readonly CategoryGroup[] = [
     name: 'Social & Celebrations',
     type: 'expense',
     icon: 'users',
-    subs: ['Friends Hangouts & Parties', 'Weddings & Functions', 'Festivals & Puja', 'Hosting & Guests'],
+    subs: [
+      'Friends Hangouts & Parties',
+      'Weddings & Functions',
+      'Festivals & Puja',
+      'Hosting & Guests',
+    ],
   },
   {
     id: 'charity',
@@ -235,7 +240,12 @@ export const CATEGORY_GROUPS: readonly CategoryGroup[] = [
     name: 'Documents & Services',
     type: 'expense',
     icon: 'landmark',
-    subs: ['Courier & Shipping', 'Printing & Photocopy', 'Govt Fees & Documents', 'Postal & Notary'],
+    subs: [
+      'Courier & Shipping',
+      'Printing & Photocopy',
+      'Govt Fees & Documents',
+      'Postal & Notary',
+    ],
   },
   {
     id: 'misc',

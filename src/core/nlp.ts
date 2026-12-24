@@ -20,12 +20,14 @@ export function matchCategory(text: string, type: Exclude<TransactionType, 'tran
     if (/dividend|interest/.test(low)) return 'Dividend / Interest';
     return 'Other Income';
   }
-  if (/appliance\w*\s*rent|furniture\s*rent|payrentz|rentickle|rentomojo|furlenco/.test(low)) return 'Appliances Rent';
+  if (/appliance\w*\s*rent|furniture\s*rent|payrentz|rentickle|rentomojo|furlenco/.test(low))
+    return 'Appliances Rent';
   if (/house rent|\brent\b|landlord/.test(low)) return 'House Rent';
   if (/\blent\b|loan to|gave loan/.test(low)) return 'Loans Given to People';
   if (/bill split|split with/.test(low)) return 'Bill Splits & Reimbursements';
   if (/pocket money|cash handout/.test(low)) return 'Cash Handouts / Pocket Money';
-  if (/sent to|transferred to|transfer to|paid to friend|sent money|upi to/.test(low)) return 'Sent to Friends / Family';
+  if (/sent to|transferred to|transfer to|paid to friend|sent money|upi to/.test(low))
+    return 'Sent to Friends / Family';
   if (/donat\w*|charity|ngo/.test(low)) return 'Donations & NGOs';
   if (/temple|church|mosque|offering|daan|zakat/.test(low)) return 'Religious Offerings';
   if (/\btip\b|tipped/.test(low)) return 'Tips & Appreciation';
@@ -35,21 +37,31 @@ export function matchCategory(text: string, type: Exclude<TransactionType, 'tran
   if (/courier|dtdc|bluedart|delhivery|shipping/.test(low)) return 'Courier & Shipping';
   if (/print\w*|photocopy|xerox/.test(low)) return 'Printing & Photocopy';
   if (/fine\b|penalt\w*|challan/.test(low)) return 'Penalties & Fines';
-  if (/netflix|prime video|hotstar|disney|sonyliv|zee5|jiocinema|\bott\b/.test(low)) return 'OTT Video (Netflix/Prime/Hotstar)';
-  if (/spotify|apple music|youtube music|wynk|gaana|audible/.test(low)) return 'Music (Spotify/Apple Music)';
+  if (/netflix|prime video|hotstar|disney|sonyliv|zee5|jiocinema|\bott\b/.test(low))
+    return 'OTT Video (Netflix/Prime/Hotstar)';
+  if (/spotify|apple music|youtube music|wynk|gaana|audible/.test(low))
+    return 'Music (Spotify/Apple Music)';
   if (/icloud|google one|dropbox|cloud/.test(low)) return 'Cloud Storage (iCloud/Google One)';
-  if (/openai|chatgpt|claude|adobe|microsoft|notion|canva|software/.test(low)) return 'Software & AI Tools';
-  if (/swiggy|zomato|dominos|pizza|kfc|mcdonald|burger|subway|box8/.test(low)) return 'Food Delivery (Swiggy/Zomato)';
-  if (/blinkit|zepto|instamart|dunzo|bigbasket|bbdaily/.test(low)) return 'Quick Commerce (Blinkit/Zepto)';
+  if (/openai|chatgpt|claude|adobe|microsoft|notion|canva|software/.test(low))
+    return 'Software & AI Tools';
+  if (/swiggy|zomato|dominos|pizza|kfc|mcdonald|burger|subway|box8/.test(low))
+    return 'Food Delivery (Swiggy/Zomato)';
+  if (/blinkit|zepto|instamart|dunzo|bigbasket|bbdaily/.test(low))
+    return 'Quick Commerce (Blinkit/Zepto)';
   if (/coffee|tea|chai|cafe|starbucks|third wave|darshini/.test(low)) return 'Coffee / Tea & Cafes';
-  if (/dmart|reliance smart|lulu|supermarket|grocer|kirana|provision/.test(low)) return 'Groceries & Supermarket';
-  if (/restaurant|dinner|lunch|breakfast|biryani|dining|dhaba|bistro/.test(low)) return 'Restaurants & Dining Out';
+  if (/dmart|reliance smart|lulu|supermarket|grocer|kirana|provision/.test(low))
+    return 'Groceries & Supermarket';
+  if (/restaurant|dinner|lunch|breakfast|biryani|dining|dhaba|bistro/.test(low))
+    return 'Restaurants & Dining Out';
   if (/metro|local train|\bbus\b|bmtc|bmrcl/.test(low)) return 'Metro / Local Train / Bus';
-  if (/uber|ola\b|rapido|namma yatri|\bauto\b|\bcab\b|taxi/.test(low)) return 'Cab / Auto (Uber/Ola/Rapido)';
+  if (/uber|ola\b|rapido|namma yatri|\bauto\b|\bcab\b|taxi/.test(low))
+    return 'Cab / Auto (Uber/Ola/Rapido)';
   if (/petrol|diesel|fuel|hpcl|bpcl|iocl|shell/.test(low)) return 'Petrol / Diesel';
-  if (/airtel|jio|vodafone|bsnl|mobile|recharge|postpaid/.test(low)) return 'Mobile Recharge / Postpaid';
+  if (/airtel|jio|vodafone|bsnl|mobile|recharge|postpaid/.test(low))
+    return 'Mobile Recharge / Postpaid';
   if (/pharma|medicine|apollo|medplus|1mg|netmeds|chemist/.test(low)) return 'Medicines & Pharmacy';
-  if (/cloth|apparel|shirt|pant|jeans|myntra|ajio|zudio|zara|westside/.test(low)) return 'Clothing & Apparel';
+  if (/cloth|apparel|shirt|pant|jeans|myntra|ajio|zudio|zara|westside/.test(low))
+    return 'Clothing & Apparel';
   return 'Other / Uncategorized';
 }
 
@@ -76,10 +88,23 @@ export function extractIsoDate(text: string, today: IsoDate): IsoDate {
     return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}` as IsoDate;
   }
   const months: Readonly<Record<string, string>> = {
-    jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06',
-    jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12',
+    jan: '01',
+    feb: '02',
+    mar: '03',
+    apr: '04',
+    may: '05',
+    jun: '06',
+    jul: '07',
+    aug: '08',
+    sep: '09',
+    oct: '10',
+    nov: '11',
+    dec: '12',
   };
-  const named = /\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*(20\d{2}|\d{2})?\b/i.exec(text);
+  const named =
+    /\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*(20\d{2}|\d{2})?\b/i.exec(
+      text,
+    );
   if (named?.[1] && named[2]) {
     const mm = months[named[2].toLowerCase().slice(0, 3)] ?? '01';
     const yy = named[3] ? (named[3].length === 2 ? `20${named[3]}` : named[3]) : today.slice(0, 4);
@@ -92,7 +117,10 @@ function extractAmountPaise(text: string): number {
   const cleaned = text
     .replace(/\b(20\d{2})\b/g, ' ')
     .replace(/\b(\d{1,2})[-/](\d{1,2})[-/]\d{2,4}\b/g, ' ')
-    .replace(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/gi, ' ');
+    .replace(
+      /\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/gi,
+      ' ',
+    );
   const m =
     /(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d{1,2})?)\s*(k)?/i.exec(cleaned) ??
     /\b([\d,]+(?:\.\d{1,2})?)\s*(k|rs\.?|rupees?|inr)\b/i.exec(cleaned) ??
@@ -107,9 +135,20 @@ function detectType(
   clauseLow: string,
   inherited: Exclude<TransactionType, 'transfer'>,
 ): Exclude<TransactionType, 'transfer'> {
-  if (/\b(saved?|savings?|daily sav\w*|round.?up\w*|emergency fund|deposit\w*|fd|rd)\b/.test(clauseLow)) return 'savings';
-  if (/\b(spent|spend|paid|pay|bought|buy|ordered|order|purchased|billed|charged)\b/.test(clauseLow)) return 'expense';
-  if (/\b(received?|earned?|income|credited|got paid|refund|cashback|reimburs\w*)\b/.test(clauseLow)) return 'income';
+  if (
+    /\b(saved?|savings?|daily sav\w*|round.?up\w*|emergency fund|deposit\w*|fd|rd)\b/.test(
+      clauseLow,
+    )
+  )
+    return 'savings';
+  if (
+    /\b(spent|spend|paid|pay|bought|buy|ordered|order|purchased|billed|charged)\b/.test(clauseLow)
+  )
+    return 'expense';
+  if (
+    /\b(received?|earned?|income|credited|got paid|refund|cashback|reimburs\w*)\b/.test(clauseLow)
+  )
+    return 'income';
   return inherited;
 }
 
@@ -123,7 +162,9 @@ export function parseNaturalEntries(
 
   const protectedText = original.replace(/(\d),(?=\d{2,3}\b)/g, '$1');
   const clauses = protectedText
-    .split(/\s*(?:\n|;|\.(?!\d)|,|\b(?:and\s+also|also|plus|and\s+then|then)\b|\band\b(?=\s+[^,.;]{0,40}(?:₹|rs\.?|inr|\d)))\s*/i)
+    .split(
+      /\s*(?:\n|;|\.(?!\d)|,|\b(?:and\s+also|also|plus|and\s+then|then)\b|\band\b(?=\s+[^,.;]{0,40}(?:₹|rs\.?|inr|\d)))\s*/i,
+    )
     .map((c) => c.trim())
     .filter(Boolean);
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactElement } from 'react';
 import type { NewRecurringDraft } from '@application/ledgerService';
 import { formatINR, toPaise } from '@core/money';
 import type { EntityId, IsoDate, RecurrenceFrequency, RecurringRule } from '@core/types';
@@ -19,13 +19,13 @@ export function RecurringPanel({
   showPaise,
   onMarkPaid,
   onAddRule,
-}: RecurringPanelProps) {
+}: RecurringPanelProps): ReactElement {
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [frequency, setFrequency] = useState<RecurrenceFrequency>('monthly');
   const [isSavings, setIsSavings] = useState(false);
 
-  async function handleCreate(event: React.FormEvent) {
+  async function handleCreate(event: React.FormEvent): Promise<void> {
     event.preventDefault();
     const numeric = Number(amount);
     if (!name.trim() || !Number.isFinite(numeric) || numeric <= 0) return;
@@ -53,7 +53,9 @@ export function RecurringPanel({
       </div>
 
       {dueRules.length === 0 ? (
-        <div className="tx-sub">Nothing due today. Add your own recurring bills or savings goals below.</div>
+        <div className="tx-sub">
+          Nothing due today. Add your own recurring bills or savings goals below.
+        </div>
       ) : (
         <ul className="tx-list" style={{ marginBottom: 12 }}>
           {dueRules.map((rule) => (
@@ -66,7 +68,11 @@ export function RecurringPanel({
               </div>
               <div className="tx-right">
                 <span className="amount">{formatINR(rule.amountPaise, showPaise)}</span>
-                <button type="button" className="btn btn-primary" onClick={() => void onMarkPaid(rule.id)}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => void onMarkPaid(rule.id)}
+                >
                   Mark Paid
                 </button>
               </div>

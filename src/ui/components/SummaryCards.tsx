@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { formatINR } from '@core/money';
 import type { MonthlySummary, SavingsSummary } from '@core/ledger';
 
@@ -8,7 +9,12 @@ interface SummaryCardsProps {
   readonly pendingSyncCount: number;
 }
 
-export function SummaryCards({ summary, savings, showPaise, pendingSyncCount }: SummaryCardsProps) {
+export function SummaryCards({
+  summary,
+  savings,
+  showPaise,
+  pendingSyncCount,
+}: SummaryCardsProps): ReactElement {
   return (
     <section aria-label="Monthly overview" className="kpi-grid">
       <div className="kpi-card">
@@ -21,9 +27,7 @@ export function SummaryCards({ summary, savings, showPaise, pendingSyncCount }: 
       <div className="kpi-card">
         <span className="kpi-label">Income</span>
         <span className="kpi-value">{formatINR(summary.totalIncomePaise, showPaise)}</span>
-        <span className="kpi-sub">
-          Net: {formatINR(summary.netOutflowPaise, showPaise)}
-        </span>
+        <span className="kpi-sub">Net: {formatINR(summary.netOutflowPaise, showPaise)}</span>
       </div>
       <div className="kpi-card">
         <span className="kpi-label">Total saved</span>
@@ -34,7 +38,9 @@ export function SummaryCards({ summary, savings, showPaise, pendingSyncCount }: 
         <span className="kpi-label">Daily avg</span>
         <span className="kpi-value">{formatINR(summary.dailyAveragePaise, showPaise)}</span>
         <span className="kpi-sub">
-          {pendingSyncCount > 0 ? `${pendingSyncCount} pending sync` : `Projected: ${formatINR(summary.projectedMonthEndPaise, showPaise)}`}
+          {pendingSyncCount > 0
+            ? `${pendingSyncCount} pending sync`
+            : `Projected: ${formatINR(summary.projectedMonthEndPaise, showPaise)}`}
         </span>
       </div>
     </section>

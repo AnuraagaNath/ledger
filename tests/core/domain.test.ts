@@ -6,7 +6,13 @@ import { formatINR, paise, toPaise } from '../../src/core/money';
 import { parseNaturalEntries } from '../../src/core/nlp';
 import { isRecurringDueNow } from '../../src/core/recurring';
 import { classifyStatementRow } from '../../src/core/statementParser';
-import type { EntityId, IdempotencyKey, IsoDate, RecurringRule, YearMonth } from '../../src/core/types';
+import type {
+  EntityId,
+  IdempotencyKey,
+  IsoDate,
+  RecurringRule,
+  YearMonth,
+} from '../../src/core/types';
 
 describe('money', () => {
   it('converts INR strings to exact integer paise', () => {
@@ -30,16 +36,35 @@ describe('multi-entry NLP', () => {
       '2026-12-24' as IsoDate,
     );
     expect(out).toHaveLength(4);
-    expect(out[0]).toMatchObject({ type: 'expense', amountPaise: 50000, category: 'Food Delivery (Swiggy/Zomato)' });
-    expect(out[1]).toMatchObject({ type: 'expense', amountPaise: 40000, category: 'Metro / Local Train / Bus' });
-    expect(out[2]).toMatchObject({ type: 'savings', amountPaise: 5000, category: 'Auto-Save / Recurring' });
-    expect(out[3]).toMatchObject({ type: 'savings', amountPaise: 1000000, category: 'Emergency Fund' });
+    expect(out[0]).toMatchObject({
+      type: 'expense',
+      amountPaise: 50000,
+      category: 'Food Delivery (Swiggy/Zomato)',
+    });
+    expect(out[1]).toMatchObject({
+      type: 'expense',
+      amountPaise: 40000,
+      category: 'Metro / Local Train / Bus',
+    });
+    expect(out[2]).toMatchObject({
+      type: 'savings',
+      amountPaise: 5000,
+      category: 'Auto-Save / Recurring',
+    });
+    expect(out[3]).toMatchObject({
+      type: 'savings',
+      amountPaise: 1000000,
+      category: 'Emergency Fund',
+    });
   });
 });
 
 describe('billParser', () => {
   it('extracts grand total and categorizes pharmacy bills', () => {
-    const parsed = parseBillText('Apollo Pharmacy\nSub Total 200.00\nGST 10.00\nGrand Total 210.00', '2026-12-24' as IsoDate);
+    const parsed = parseBillText(
+      'Apollo Pharmacy\nSub Total 200.00\nGST 10.00\nGrand Total 210.00',
+      '2026-12-24' as IsoDate,
+    );
     expect(parsed.amountPaise).toBe(21000);
     expect(parsed.category).toBe('Medicines & Pharmacy');
   });
@@ -47,11 +72,26 @@ describe('billParser', () => {
 
 describe('statementParser & ledger', () => {
   it('excludes ATM withdrawals from grossExpense and isolates savings', () => {
-    const atm = classifyStatementRow({ date: '2026-12-02' as IsoDate, details: 'ATM-Debit-Cash Withdrawal', debitPaise: 1450000, creditPaise: 0 });
-    const sav = classifyStatementRow({ date: '2026-12-05' as IsoDate, details: 'Emergency fund transfer', debitPaise: 500000, creditPaise: 0 });
+    const atm = classifyStatementRow({
+      date: '2026-12-02' as IsoDate,
+      details: 'ATM-Debit-Cash Withdrawal',
+      debitPaise: 1450000,
+      creditPaise: 0,
+    });
+    const sav = classifyStatementRow({
+      date: '2026-12-05' as IsoDate,
+      details: 'Emergency fund transfer',
+      debitPaise: 500000,
+      creditPaise: 0,
+    });
     const txs = [atm, sav]
       .filter((x): x is NonNullable<typeof x> => x !== null)
-      .map((d, i) => ({ ...d, id: String(i) as EntityId, idempotencyKey: `k${i}` as IdempotencyKey, updatedAt: '2026-12-05T00:00:00Z' }));
+      .map((d, i) => ({
+        ...d,
+        id: String(i) as EntityId,
+        idempotencyKey: `k${i}` as IdempotencyKey,
+        updatedAt: '2026-12-05T00:00:00Z',
+      }));
     const summary = computeMonthSummary('2026-12' as YearMonth, '2026-12-24' as IsoDate, txs, []);
     const allSav = computeAllTimeSavings(txs);
     expect(summary.grossExpensePaise).toBe(0);

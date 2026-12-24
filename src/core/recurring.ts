@@ -28,18 +28,26 @@ export function reconcileRecurringFromTransactions(
       if (rule.frequency === 'daily' && tx.date !== today) return false;
       const rName = rule.name.toLowerCase().trim();
       const note = tx.note.toLowerCase();
-      return (rName.length >= 3 && note.includes(rName)) || (tx.category === rule.category && Math.abs(tx.amountPaise - rule.amountPaise) <= 100);
+      return (
+        (rName.length >= 3 && note.includes(rName)) ||
+        (tx.category === rule.category && Math.abs(tx.amountPaise - rule.amountPaise) <= 100)
+      );
     });
     if (!hit) return rule;
     if (rule.frequency === 'daily') {
-      return { ...rule, lastPaidDate: today, nextDue: rule.nextDue <= today ? advanceDueDate(today, 'daily') : rule.nextDue };
+      return {
+        ...rule,
+        lastPaidDate: today,
+        nextDue: rule.nextDue <= today ? advanceDueDate(today, 'daily') : rule.nextDue,
+      };
     }
     if (rule.frequency === 'monthly') {
       let nextDue = rule.nextDue;
       if (monthKey(rule.nextDue) <= curYm) {
         const day = Number(rule.nextDue.slice(8, 10)) || 1;
         const nextYm = shiftMonth(curYm, 1);
-        nextDue = `${nextYm}-${String(Math.min(day, daysInMonth(nextYm))).padStart(2, '0')}` as IsoDate;
+        nextDue =
+          `${nextYm}-${String(Math.min(day, daysInMonth(nextYm))).padStart(2, '0')}` as IsoDate;
       }
       return { ...rule, lastPaidYm: curYm, nextDue };
     }

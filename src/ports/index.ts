@@ -10,6 +10,7 @@ export interface OutboxItem {
 }
 
 export interface LocalSnapshot {
+  readonly ownerId: string | null;
   readonly transactions: readonly Transaction[];
   readonly recurring: readonly RecurringRule[];
   readonly settings: UserSettings;
@@ -26,7 +27,7 @@ export interface DeltaSyncPayload {
 }
 
 export interface StoragePort {
-  load(): Promise<Result<LocalSnapshot | null>>;
+  load(ownerId?: string | null): Promise<Result<LocalSnapshot | null>>;
   save(snapshot: LocalSnapshot): Promise<Result<void>>;
   clear(): Promise<Result<void>>;
 }

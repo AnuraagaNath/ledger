@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { toPaise } from '@core/money';
 import { classifyStatementRow } from '@core/statementParser';
 import type { IsoDate, ThemePreference, TransactionDraft, UserSettings } from '@core/types';
@@ -42,7 +42,7 @@ function normalizeCsvDate(raw: string | undefined, fallback: IsoDate): IsoDate {
   if (!raw) return fallback;
   const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}` as IsoDate;
-  const dmy = raw.match(/^(\d{1,2})[/\-](\d{1,2})[/\-](\d{4})/);
+  const dmy = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
   if (dmy && dmy[1] && dmy[2] && dmy[3]) {
     return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}` as IsoDate;
   }
@@ -56,7 +56,7 @@ export function SettingsPanel({
   onUpdate,
   onImportDrafts,
   onSignOut,
-}: SettingsPanelProps) {
+}: SettingsPanelProps): ReactElement {
   const [budgetDraft, setBudgetDraft] = useState(
     settings.budgetPaise > 0 ? String(settings.budgetPaise / 100) : '',
   );
@@ -67,7 +67,7 @@ export function SettingsPanel({
     setBudgetDraft(settings.budgetPaise > 0 ? String(settings.budgetPaise / 100) : '');
   }, [settings.budgetPaise]);
 
-  async function handleCsvImport(event: React.ChangeEvent<HTMLInputElement>) {
+  async function handleCsvImport(event: React.ChangeEvent<HTMLInputElement>): Promise<void> {
     const file = event.target.files?.[0];
     if (!file) return;
     setImportStatus('Importing statement…');
@@ -177,7 +177,8 @@ export function SettingsPanel({
 
       <div className="row" style={{ marginTop: 14, justifyContent: 'space-between' }}>
         <span className="tx-sub">
-          {importStatus ?? 'Import bank statements (.csv) — ATM and self-transfers are separated automatically.'}
+          {importStatus ??
+            'Import bank statements (.csv) — ATM and self-transfers are separated automatically.'}
         </span>
         <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
           Import Statement

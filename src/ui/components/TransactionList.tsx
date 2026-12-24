@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { formatINR } from '@core/money';
 import type { EntityId, Transaction } from '@core/types';
 
@@ -7,7 +8,11 @@ interface TransactionListProps {
   readonly onDelete: (id: EntityId) => Promise<void>;
 }
 
-export function TransactionList({ items, showPaise, onDelete }: TransactionListProps) {
+export function TransactionList({
+  items,
+  showPaise,
+  onDelete,
+}: TransactionListProps): ReactElement {
   return (
     <section className="card" aria-label="Transactions">
       <div className="section-header">

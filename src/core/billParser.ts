@@ -12,15 +12,19 @@ export function parseBillText(
   defaultMethod: PaymentMethod = 'UPI',
 ): ParsedBill {
   const text = rawText.replace(/\r/g, '\n');
-  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+  const lines = text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
 
   const amtPattern = /(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d{1,2})?)/gi;
   let bestAmount = 0;
 
   const priorityLines = lines.filter(
     (l) =>
-      /(grand\s*total|net\s*payable|amount\s*payable|total\s*payable|total\s*amount|bill\s*total|amount\s*due|balance\s*due|\btotal\b)/i.test(l) &&
-      !/sub\s*total|tax\s*total|gst|cgst|sgst|qty|items/i.test(l),
+      /(grand\s*total|net\s*payable|amount\s*payable|total\s*payable|total\s*amount|bill\s*total|amount\s*due|balance\s*due|\btotal\b)/i.test(
+        l,
+      ) && !/sub\s*total|tax\s*total|gst|cgst|sgst|qty|items/i.test(l),
   );
 
   for (const line of [...priorityLines].reverse()) {
@@ -37,15 +41,22 @@ export function parseBillText(
 
   if (bestAmount === 0) {
     const decimals = text.match(/\b\d{1,3}(?:,\d{2,3})*\.\d{2}\b|\b\d+\.\d{2}\b/g) ?? [];
-    const vals = decimals.map((s) => Number(s.replace(/,/g, ''))).filter((v) => Number.isFinite(v) && v > 0 && v < 500_000);
+    const vals = decimals
+      .map((s) => Number(s.replace(/,/g, '')))
+      .filter((v) => Number.isFinite(v) && v > 0 && v < 500_000);
     if (vals.length > 0) bestAmount = Math.max(...vals);
   }
 
   const merchant =
     lines
       .slice(0, 6)
-      .find((l) => l.length >= 3 && l.length <= 42 && !/tax invoice|invoice|receipt|gstin|phone|tel|date|bill no|cash memo/i.test(l) && !/^\d+$/.test(l)) ??
-    '';
+      .find(
+        (l) =>
+          l.length >= 3 &&
+          l.length <= 42 &&
+          !/tax invoice|invoice|receipt|gstin|phone|tel|date|bill no|cash memo/i.test(l) &&
+          !/^\d+$/.test(l),
+      ) ?? '';
 
   return {
     type: 'expense',
