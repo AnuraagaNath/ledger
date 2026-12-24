@@ -1,0 +1,37 @@
+[project]
+name = "ledger-services"
+version = "0.1.0"
+description = "Future Python backend & async worker services for Ledger"
+requires-python = ">=3.11"
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+ignore = []
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+disallow_untyped_defs = true
+
+[tool.importlinter]
+root_package = "ledger_services"
+
+[[tool.importlinter.contracts]]
+name = "Layered clean architecture"
+type = "layers"
+layers = [
+  "ledger_services.api",
+  "ledger_services.adapters",
+  "ledger_services.application",
+  "ledger_services.ports",
+  "ledger_services.domain",
+]
