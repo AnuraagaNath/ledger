@@ -1,10 +1,28 @@
 import type { RecurringRule, Result, Transaction, UserSettings } from '@core/types';
 
+export type OutboxEntityKind = 'transaction' | 'recurring' | 'settings';
+
+export interface OutboxItem {
+  readonly id: string;
+  readonly kind: OutboxEntityKind;
+  readonly entityId: string;
+  readonly queuedAt: string;
+}
+
 export interface LocalSnapshot {
   readonly transactions: readonly Transaction[];
   readonly recurring: readonly RecurringRule[];
   readonly settings: UserSettings;
+  readonly outbox: readonly OutboxItem[];
   readonly lastSyncCursor?: string;
+}
+
+export interface DeltaSyncPayload {
+  readonly transactions: readonly Transaction[];
+  readonly recurring: readonly RecurringRule[];
+  readonly settings: UserSettings | null;
+  readonly nextCursor: string;
+  readonly hasMore: boolean;
 }
 
 export interface StoragePort {
@@ -14,15 +32,23 @@ export interface StoragePort {
 }
 
 export interface SyncPort {
+  signInWithGoogle(redirectUrl: string): Promise<Result<void>>;
+  signOut(): Promise<Result<void>>;
   getCurrentUserId(): Promise<string | null>;
   pushTransactions(items: readonly Transaction[]): Promise<Result<void>>;
   pushRecurring(items: readonly RecurringRule[]): Promise<Result<void>>;
   pushSettings(settings: UserSettings): Promise<Result<void>>;
+  pullDelta(cursor?: string): Promise<Result<DeltaSyncPayload>>;
+  onAuthStateChange?(callback: (userId: string | null) => void): () => void;
 }
 
 export interface SpeechPort {
   isSupported(): boolean;
-  startListening(locale: string, onText: (text: string, isFinal: boolean) => void, onEnd: () => void): Promise<Result<void>>;
+  startListening(
+    locale: string,
+    onText: (text: string, isFinal: boolean) => void,
+    onEnd: () => void,
+  ): Promise<Result<void>>;
   stopListening(): void;
 }
 

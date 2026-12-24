@@ -26,13 +26,28 @@ export default tseslint.config(
         'error',
         {
           patterns: [
-            '@ports/*', '@application/*', '@adapters/*', '@ui/*',
-            '../ports/*', '../application/*', '../adapters/*', '../ui/*',
-            'react', 'react-dom', '@supabase/*',
+            '@ports/*',
+            '@application/*',
+            '@adapters/*',
+            '@ui/*',
+            '../ports/*',
+            '../application/*',
+            '../adapters/*',
+            '../ui/*',
+            'react',
+            'react-dom',
+            '@supabase/*',
           ],
         },
       ],
-      'no-restricted-globals': ['error', 'window', 'document', 'localStorage', 'indexedDB', 'navigator'],
+      'no-restricted-globals': [
+        'error',
+        'window',
+        'document',
+        'localStorage',
+        'indexedDB',
+        'navigator',
+      ],
     },
   },
   {
@@ -42,11 +57,25 @@ export default tseslint.config(
         'error',
         {
           patterns: [
-            '@application/*', '@adapters/*', '@ui/*',
-            '../application/*', '../adapters/*', '../ui/*',
-            'react', 'react-dom', '@supabase/*',
+            '@application/*',
+            '@adapters/*',
+            '@ui/*',
+            '../application/*',
+            '../adapters/*',
+            '../ui/*',
+            'react',
+            'react-dom',
+            '@supabase/*',
           ],
         },
+      ],
+      'no-restricted-globals': [
+        'error',
+        'window',
+        'document',
+        'localStorage',
+        'indexedDB',
+        'navigator',
       ],
     },
   },
@@ -57,9 +86,33 @@ export default tseslint.config(
         'error',
         {
           patterns: [
-            '@adapters/*', '@ui/*', '../adapters/*', '../ui/*',
-            'react', 'react-dom', '@supabase/*',
+            '@adapters/*',
+            '@ui/*',
+            '../adapters/*',
+            '../ui/*',
+            'react',
+            'react-dom',
+            '@supabase/*',
           ],
+        },
+      ],
+      'no-restricted-globals': [
+        'error',
+        'window',
+        'document',
+        'localStorage',
+        'indexedDB',
+        'navigator',
+      ],
+    },
+  },
+  {
+    files: ['src/adapters/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: ['@ui/*', '../ui/*', '../../ui/*'],
         },
       ],
     },
@@ -67,7 +120,19 @@ export default tseslint.config(
   {
     files: ['src/ui/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': ['error', { patterns: ['@supabase/*', '@adapters/supabase/*'] }],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            '@supabase/*',
+            '@adapters/supabase/*',
+            '../adapters/supabase/*',
+            '../../adapters/supabase/*',
+            '@adapters/web/*',
+          ],
+        },
+      ],
+      'no-restricted-globals': ['error', 'localStorage', 'indexedDB'],
     },
   },
 );

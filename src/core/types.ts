@@ -82,7 +82,7 @@ export interface UserSettings {
 }
 
 export interface AppError {
-  readonly code: 'VALIDATION_ERROR' | 'STORAGE_ERROR' | 'SYNC_ERROR' | 'PARSE_ERROR';
+  readonly code: 'VALIDATION_ERROR' | 'NOT_FOUND' | 'STORAGE_ERROR' | 'SYNC_ERROR' | 'PARSE_ERROR';
   readonly message: string;
   readonly cause?: unknown;
 }
