@@ -221,3 +221,125 @@ describe('LedgerService bulk category update for same-named transactions', () =>
     expect(byId.get('t2' as EntityId)?.category).toBe('Shopping');
   });
 });
+
+describe('LedgerService paginated delta sync', () => {
+  it('pages through tied timestamps using per-table cursors and recovers legacy snapshots', async () => {
+    const pullDelta = vi.fn<SyncPort['pullDelta']>(async (_cursor, cursors) => {
+      if (!cursors?.transactions) {
+        return ok({
+          transactions: [
+            {
+              id: 'tx-1' as EntityId,
+              idempotencyKey: 'k1' as IdempotencyKey,
+              type: 'expense',
+              amountPaise: paise(100),
+              category: 'Food',
+              method: 'UPI',
+              date: '2026-12-01' as IsoDate,
+              note: 'Batch row 1',
+              updatedAt: '2026-12-01T10:00:00.000Z',
+              deletedAt: null,
+            },
+          ],
+          recurring: [
+            {
+              id: 'rec-1' as EntityId,
+              idempotencyKey: 'rk1' as IdempotencyKey,
+              name: 'Rent',
+              amountPaise: paise(1000000),
+              frequency: 'monthly',
+              nextDue: '2027-01-01' as IsoDate,
+              category: 'Rent',
+              method: 'Auto-Debit',
+              isAutopay: true,
+              isSavings: false,
+              isActive: true,
+              updatedAt: '2026-12-20T10:00:00.000Z',
+              deletedAt: null,
+            },
+          ],
+          settings: null,
+          nextCursor: '2026-12-20T10:00:00.000Z',
+          nextCursors: {
+            transactions: { updatedAt: '2026-12-01T10:00:00.000Z', id: 'tx-1' },
+            recurring: { updatedAt: '2026-12-20T10:00:00.000Z', id: 'rec-1' },
+          },
+          hasMore: true,
+          hasMoreTransactions: true,
+          hasMoreRecurring: false,
+        });
+      }
+
+      return ok({
+        transactions: [
+          {
+            id: 'tx-2' as EntityId,
+            idempotencyKey: 'k2' as IdempotencyKey,
+            type: 'expense',
+            amountPaise: paise(200),
+            category: 'Food',
+            method: 'UPI',
+            date: '2026-12-01' as IsoDate,
+            note: 'Batch row 2 same timestamp',
+            updatedAt: '2026-12-01T10:00:00.000Z',
+            deletedAt: null,
+          },
+        ],
+        recurring: [],
+        settings: null,
+        nextCursor: '2026-12-20T10:00:00.000Z',
+        nextCursors: {
+          transactions: { updatedAt: '2026-12-01T10:00:00.000Z', id: 'tx-2' },
+          recurring: cursors.recurring,
+        },
+        hasMore: false,
+        hasMoreTransactions: false,
+        hasMoreRecurring: false,
+      });
+    });
+
+    const storage: StoragePort = {
+      load: async () => ok(null),
+      save: async () => ok(undefined),
+      clear: async () => ok(undefined),
+    };
+    const sync: SyncPort = {
+      signInWithGoogle: async () => ok(undefined),
+      signOut: async () => ok(undefined),
+      getCurrentUserId: async () => 'user-1',
+      pushTransactions: async () => ok(undefined),
+      pushRecurring: async () => ok(undefined),
+      pushSettings: async () => ok(undefined),
+      pullDelta,
+    };
+    const service = new LedgerService({
+      storage,
+      sync,
+      nowIso: () => '2026-12-24T12:00:00.000Z',
+      generateId: () => 'gen-id',
+    });
+
+    // Legacy snapshot with only the old shared scalar cursor.
+    const legacySnapshot = {
+      ...createEmptySnapshot('2026-12-01T00:00:00.000Z', 'user-1'),
+      lastSyncCursor: '2026-12-20T10:00:00.000Z',
+    };
+
+    const result = await service.syncFromCloud(legacySnapshot);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(pullDelta).toHaveBeenCalledTimes(2);
+    expect(pullDelta.mock.calls[0]).toEqual([undefined, undefined]);
+    expect(pullDelta.mock.calls[1]?.[1]).toEqual({
+      transactions: { updatedAt: '2026-12-01T10:00:00.000Z', id: 'tx-1' },
+      recurring: { updatedAt: '2026-12-20T10:00:00.000Z', id: 'rec-1' },
+    });
+    expect(result.value.transactions.map((t) => t.id)).toEqual(['tx-1', 'tx-2']);
+    expect(result.value.recurring.map((r) => r.id)).toEqual(['rec-1']);
+    expect(result.value.syncCursors).toEqual({
+      transactions: { updatedAt: '2026-12-01T10:00:00.000Z', id: 'tx-2' },
+      recurring: { updatedAt: '2026-12-20T10:00:00.000Z', id: 'rec-1' },
+    });
+  });
+});

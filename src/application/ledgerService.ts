@@ -14,7 +14,14 @@ import type {
   TransactionDraft,
   UserSettings,
 } from '@core/types';
-import type { LocalSnapshot, OutboxItem, StoragePort, SyncPort } from '@ports/index';
+import type {
+  LocalSnapshot,
+  OutboxItem,
+  StoragePort,
+  SyncCursors,
+  SyncPort,
+  TableSyncCursor,
+} from '@ports/index';
 
 export interface LedgerDependencies {
   readonly storage: StoragePort;
@@ -723,21 +730,36 @@ export class LedgerService {
     const recMap = new Map<string, RecurringRule>();
     for (const r of flushed.value.recurring) recMap.set(r.id, r);
 
-    let cursor = flushed.value.lastSyncCursor;
+    const sameTableCursor = (a?: TableSyncCursor, b?: TableSyncCursor): boolean =>
+      a?.updatedAt === b?.updatedAt && a?.id === b?.id;
+
+    // Legacy snapshots only stored a single shared `lastSyncCursor`; start from
+    // epoch once so any rows previously skipped across pages/tables recover.
+    let cursors: SyncCursors | undefined = flushed.value.syncCursors;
+    let cursor: string | undefined = cursors ? flushed.value.lastSyncCursor : undefined;
     let nextSettings = flushed.value.settings;
-    const MAX_PAGES = 20;
+    const MAX_PAGES = 100;
 
     for (let page = 0; page < MAX_PAGES; page += 1) {
-      const delta = await this.deps.sync.pullDelta(cursor);
+      const delta = await this.deps.sync.pullDelta(cursor, cursors);
       if (!delta.ok) return delta;
 
       for (const t of delta.value.transactions) txMap.set(t.id, t);
       for (const r of delta.value.recurring) recMap.set(r.id, r);
       if (delta.value.settings) nextSettings = delta.value.settings;
 
-      const progressed = delta.value.nextCursor !== cursor;
+      const nextCursors = delta.value.nextCursors;
+      const progressed = nextCursors
+        ? !sameTableCursor(nextCursors.transactions, cursors?.transactions) ||
+          !sameTableCursor(nextCursors.recurring, cursors?.recurring)
+        : delta.value.nextCursor !== cursor;
+      cursors = nextCursors ?? cursors;
       cursor = delta.value.nextCursor;
-      if (!delta.value.hasMore || !progressed) break;
+      const hasMore =
+        delta.value.hasMore ||
+        Boolean(delta.value.hasMoreTransactions) ||
+        Boolean(delta.value.hasMoreRecurring);
+      if (!hasMore || !progressed) break;
     }
 
     const nextSnapshot: LocalSnapshot = {
@@ -747,6 +769,7 @@ export class LedgerService {
       settings: nextSettings,
       outbox: flushed.value.outbox,
       lastSyncCursor: cursor,
+      syncCursors: cursors,
     };
     const saved = await this.deps.storage.save(nextSnapshot);
     if (!saved.ok) return saved;

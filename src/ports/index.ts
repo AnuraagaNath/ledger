@@ -9,6 +9,16 @@ export interface OutboxItem {
   readonly queuedAt: string;
 }
 
+export interface TableSyncCursor {
+  readonly updatedAt: string;
+  readonly id: string;
+}
+
+export interface SyncCursors {
+  readonly transactions?: TableSyncCursor;
+  readonly recurring?: TableSyncCursor;
+}
+
 export interface LocalSnapshot {
   readonly ownerId: string | null;
   readonly transactions: readonly Transaction[];
@@ -16,6 +26,7 @@ export interface LocalSnapshot {
   readonly settings: UserSettings;
   readonly outbox: readonly OutboxItem[];
   readonly lastSyncCursor?: string;
+  readonly syncCursors?: SyncCursors;
 }
 
 export interface DeltaSyncPayload {
@@ -23,7 +34,10 @@ export interface DeltaSyncPayload {
   readonly recurring: readonly RecurringRule[];
   readonly settings: UserSettings | null;
   readonly nextCursor: string;
+  readonly nextCursors?: SyncCursors;
   readonly hasMore: boolean;
+  readonly hasMoreTransactions?: boolean;
+  readonly hasMoreRecurring?: boolean;
 }
 
 export interface StoragePort {
@@ -39,7 +53,7 @@ export interface SyncPort {
   pushTransactions(items: readonly Transaction[]): Promise<Result<void>>;
   pushRecurring(items: readonly RecurringRule[]): Promise<Result<void>>;
   pushSettings(settings: UserSettings): Promise<Result<void>>;
-  pullDelta(cursor?: string): Promise<Result<DeltaSyncPayload>>;
+  pullDelta(cursor?: string, cursors?: SyncCursors): Promise<Result<DeltaSyncPayload>>;
   onAuthStateChange?(callback: (userId: string | null) => void): () => void;
 }
 

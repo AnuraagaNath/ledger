@@ -16,7 +16,7 @@ import type {
   UserSettings,
   YearMonth,
 } from '@core/types';
-import type { DeltaSyncPayload, SyncPort } from '@ports/index';
+import type { DeltaSyncPayload, SyncCursors, SyncPort, TableSyncCursor } from '@ports/index';
 
 interface TransactionRow {
   id: string;
@@ -61,6 +61,26 @@ interface SettingsRow {
 }
 
 const DELTA_PAGE_SIZE = 500;
+const UPSERT_CHUNK_SIZE = 200;
+const EPOCH_ISO = '1970-01-01T00:00:00.000Z';
+
+function quotePostgrestValue(value: string): string {
+  return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+}
+
+function compareTimestamps(a: string, b: string): number {
+  const ta = Date.parse(a);
+  const tb = Date.parse(b);
+  if (!Number.isNaN(ta) && !Number.isNaN(tb) && ta !== tb) {
+    return ta - tb;
+  }
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function maxTimestamp(a: string, b: string | undefined): string {
+  if (!b) return a;
+  return compareTimestamps(b, a) > 0 ? b : a;
+}
 
 export class SupabaseSyncAdapter implements SyncPort {
   constructor(private readonly client: SupabaseClient) {}
@@ -96,6 +116,19 @@ export class SupabaseSyncAdapter implements SyncPort {
     return () => data.subscription.unsubscribe();
   }
 
+  private async upsertInChunks(
+    table: string,
+    rows: readonly Record<string, unknown>[],
+    onConflict: string,
+  ): Promise<Result<void>> {
+    for (let i = 0; i < rows.length; i += UPSERT_CHUNK_SIZE) {
+      const chunk = rows.slice(i, i + UPSERT_CHUNK_SIZE);
+      const { error } = await this.client.from(table).upsert(chunk, { onConflict });
+      if (error) return err({ code: 'SYNC_ERROR', message: error.message, cause: error });
+    }
+    return ok(undefined);
+  }
+
   async pushTransactions(items: readonly Transaction[]): Promise<Result<void>> {
     const userId = await this.getCurrentUserId();
     if (!userId) return err({ code: 'SYNC_ERROR', message: 'Not signed in.' });
@@ -114,11 +147,7 @@ export class SupabaseSyncAdapter implements SyncPort {
       updated_at: t.updatedAt,
       deleted_at: t.deletedAt ?? null,
     }));
-    const { error } = await this.client
-      .from('transactions')
-      .upsert(rows, { onConflict: 'user_id,idempotency_key' });
-    if (error) return err({ code: 'SYNC_ERROR', message: error.message, cause: error });
-    return ok(undefined);
+    return this.upsertInChunks('transactions', rows, 'user_id,idempotency_key');
   }
 
   async pushRecurring(items: readonly RecurringRule[]): Promise<Result<void>> {
@@ -142,11 +171,7 @@ export class SupabaseSyncAdapter implements SyncPort {
       updated_at: r.updatedAt,
       deleted_at: r.deletedAt ?? null,
     }));
-    const { error } = await this.client
-      .from('recurring_rules')
-      .upsert(rows, { onConflict: 'user_id,idempotency_key' });
-    if (error) return err({ code: 'SYNC_ERROR', message: error.message, cause: error });
-    return ok(undefined);
+    return this.upsertInChunks('recurring_rules', rows, 'user_id,idempotency_key');
   }
 
   async pushSettings(settings: UserSettings): Promise<Result<void>> {
@@ -165,47 +190,74 @@ export class SupabaseSyncAdapter implements SyncPort {
     return ok(undefined);
   }
 
-  async pullDelta(cursor?: string): Promise<Result<DeltaSyncPayload>> {
+  private async fetchTableDelta<TRow>(
+    table: string,
+    userId: string,
+    tableCursor: TableSyncCursor | undefined,
+    fallbackSince: string,
+  ): Promise<Result<TRow[]>> {
+    let query = this.client
+      .from(table)
+      .select('*')
+      .eq('user_id', userId)
+      .order('updated_at', { ascending: true })
+      .order('id', { ascending: true })
+      .limit(DELTA_PAGE_SIZE);
+
+    if (tableCursor) {
+      const ts = quotePostgrestValue(tableCursor.updatedAt);
+      const id = quotePostgrestValue(tableCursor.id);
+      query = query.or(`updated_at.gt.${ts},and(updated_at.eq.${ts},id.gt.${id})`);
+    } else {
+      query = query.gt('updated_at', fallbackSince);
+    }
+
+    const { data, error } = await query;
+    if (error) return err({ code: 'SYNC_ERROR', message: error.message, cause: error });
+    return ok((data ?? []) as TRow[]);
+  }
+
+  async pullDelta(cursor?: string, cursors?: SyncCursors): Promise<Result<DeltaSyncPayload>> {
     const userId = await this.getCurrentUserId();
     if (!userId) return err({ code: 'SYNC_ERROR', message: 'Not signed in.' });
 
-    const since = cursor ?? '1970-01-01T00:00:00.000Z';
+    const fallbackSince = cursors ? EPOCH_ISO : (cursor ?? EPOCH_ISO);
     const [txRes, recRes, setRes] = await Promise.all([
-      this.client
-        .from('transactions')
-        .select('*')
-        .eq('user_id', userId)
-        .gt('updated_at', since)
-        .order('updated_at', { ascending: true })
-        .limit(DELTA_PAGE_SIZE),
-      this.client
-        .from('recurring_rules')
-        .select('*')
-        .eq('user_id', userId)
-        .gt('updated_at', since)
-        .order('updated_at', { ascending: true })
-        .limit(DELTA_PAGE_SIZE),
+      this.fetchTableDelta<TransactionRow>(
+        'transactions',
+        userId,
+        cursors?.transactions,
+        fallbackSince,
+      ),
+      this.fetchTableDelta<RecurringRow>(
+        'recurring_rules',
+        userId,
+        cursors?.recurring,
+        fallbackSince,
+      ),
       this.client.from('user_settings').select('*').eq('user_id', userId).maybeSingle(),
     ]);
 
-    if (txRes.error)
-      return err({ code: 'SYNC_ERROR', message: txRes.error.message, cause: txRes.error });
-    if (recRes.error)
-      return err({ code: 'SYNC_ERROR', message: recRes.error.message, cause: recRes.error });
+    if (!txRes.ok) return txRes;
+    if (!recRes.ok) return recRes;
     if (setRes.error)
       return err({ code: 'SYNC_ERROR', message: setRes.error.message, cause: setRes.error });
 
-    const txRows = (txRes.data ?? []) as TransactionRow[];
-    const recRows = (recRes.data ?? []) as RecurringRow[];
+    const txRows = txRes.value;
+    const recRows = recRes.value;
     const settingsRow = setRes.data as SettingsRow | null;
 
-    let nextCursor = since;
-    for (const r of txRows) {
-      if (r.updated_at > nextCursor) nextCursor = r.updated_at;
-    }
-    for (const r of recRows) {
-      if (r.updated_at > nextCursor) nextCursor = r.updated_at;
-    }
+    const lastTx = txRows[txRows.length - 1];
+    const lastRec = recRows[recRows.length - 1];
+
+    const nextCursors: SyncCursors = {
+      transactions: lastTx ? { updatedAt: lastTx.updated_at, id: lastTx.id } : cursors?.transactions,
+      recurring: lastRec ? { updatedAt: lastRec.updated_at, id: lastRec.id } : cursors?.recurring,
+    };
+
+    let nextCursor = fallbackSince;
+    nextCursor = maxTimestamp(nextCursor, nextCursors.transactions?.updatedAt);
+    nextCursor = maxTimestamp(nextCursor, nextCursors.recurring?.updatedAt);
 
     const transactions: Transaction[] = txRows.map((r) => ({
       id: r.id as EntityId,
@@ -251,7 +303,18 @@ export class SupabaseSyncAdapter implements SyncPort {
         }
       : null;
 
-    const hasMore = txRows.length === DELTA_PAGE_SIZE || recRows.length === DELTA_PAGE_SIZE;
-    return ok({ transactions, recurring, settings, nextCursor, hasMore });
+    const hasMoreTransactions = txRows.length === DELTA_PAGE_SIZE;
+    const hasMoreRecurring = recRows.length === DELTA_PAGE_SIZE;
+    const hasMore = hasMoreTransactions || hasMoreRecurring;
+    return ok({
+      transactions,
+      recurring,
+      settings,
+      nextCursor,
+      nextCursors,
+      hasMore,
+      hasMoreTransactions,
+      hasMoreRecurring,
+    });
   }
 }
