@@ -43,7 +43,14 @@ export function LoginScreen({
           <div className="brand-mark login-brand-mark" aria-hidden="true">
             ₹
           </div>
-          <h1 className="login-title">Ledger</h1>
+          <h1 className="login-title brand-wordmark" aria-label="Arthic">
+            <span className="brand-wordmark-aa" aria-hidden="true">
+              आ
+            </span>
+            <span className="brand-wordmark-latin" aria-hidden="true">
+              RTHIC
+            </span>
+          </h1>
           <p className="login-subtitle">
             Track expenses, savings, and recurring bills with everything synced to your account.
           </p>

@@ -398,9 +398,36 @@ button {
 }
 
 .brand-title {
-  font-size: 17px;
+  font-size: 16.5px;
   font-weight: 650;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.brand-wordmark {
+  display: inline-flex;
+  align-items: flex-start;
+  font-family: 'Poppins', 'Noto Sans Devanagari', var(--font);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.brand-wordmark-aa {
+  font-family: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', 'Poppins', sans-serif;
+  font-size: 1.02em;
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: 0;
+  margin-right: 0.055em;
+  transform: translateY(-0.03em);
+}
+
+.brand-wordmark-latin {
+  font-size: 0.96em;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 /* Desktop Segmented Navigation with Sliding Pill */
@@ -2342,7 +2369,8 @@ button {
   margin: 0;
   font-size: 28px;
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
+  line-height: 1;
   color: var(--label);
 }
 

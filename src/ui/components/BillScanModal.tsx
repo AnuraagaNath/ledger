@@ -354,7 +354,7 @@ export function BillScanModal({
 
       {!hasResult && !isScanning && !cameraOpen && (
         <p className="setting-desc" style={{ lineHeight: 1.55 }}>
-          Snap a receipt photo or upload a PDF/image invoice. Ledger extracts the amount, date, and
+          Snap a receipt photo or upload a PDF/image invoice. आrthic extracts the amount, date, and
           merchant right on your device so you can review before saving.
         </p>
       )}

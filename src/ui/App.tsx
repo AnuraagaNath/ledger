@@ -264,7 +264,7 @@ export function App({ service, sync, speech, scanner }: AppProps): ReactElement 
         <div className="brand-mark" style={{ width: 44, height: 44, fontSize: 22, borderRadius: 13 }}>
           ₹
         </div>
-        <span style={{ fontSize: 14, fontWeight: 550 }}>Loading Ledger…</span>
+        <span style={{ fontSize: 14, fontWeight: 550 }}>Loading आRTHIC…</span>
       </main>
     );
   }
@@ -286,7 +286,7 @@ export function App({ service, sync, speech, scanner }: AppProps): ReactElement 
         <div className="brand-mark" style={{ width: 44, height: 44, fontSize: 22, borderRadius: 13 }}>
           ₹
         </div>
-        <span style={{ fontSize: 14, fontWeight: 550 }}>Loading Ledger…</span>
+        <span style={{ fontSize: 14, fontWeight: 550 }}>Loading आRTHIC…</span>
       </main>
     );
   }
@@ -303,7 +303,14 @@ export function App({ service, sync, speech, scanner }: AppProps): ReactElement 
         <div className="topbar-inner">
           <div className="brand">
             <div className="brand-mark">₹</div>
-            <span className="brand-title">Ledger</span>
+            <span className="brand-title brand-wordmark" aria-label="Arthic">
+              <span className="brand-wordmark-aa" aria-hidden="true">
+                आ
+              </span>
+              <span className="brand-wordmark-latin" aria-hidden="true">
+                RTHIC
+              </span>
+            </span>
           </div>
 
           <nav ref={navRef} className="desk-nav" aria-label="Primary navigation">
