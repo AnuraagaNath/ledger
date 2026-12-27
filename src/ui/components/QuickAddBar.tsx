@@ -175,7 +175,10 @@ export function QuickAddBar({
             const typeLabel =
               draft.type === 'savings' ? 'Save' : draft.type === 'income' ? 'Income' : 'Spend';
             return (
-              <div key={`${draft.category}-${draft.amountPaise}-${idx}`} className="nl-preview-item">
+              <div
+                key={`${draft.category}-${draft.amountPaise}-${idx}`}
+                className="nl-preview-item"
+              >
                 <div className="nl-chips">
                   <span className={`chip chip-sm ${typeClass || 'chip-amt'}`}>
                     {typeLabel} · {formatINR(draft.amountPaise, showPaise)}

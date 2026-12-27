@@ -352,7 +352,8 @@ export class LedgerService {
       }
       return tx;
     });
-    if (!updated) return err({ code: 'NOT_FOUND', message: 'That entry is no longer in your ledger.' });
+    if (!updated)
+      return err({ code: 'NOT_FOUND', message: 'That entry is no longer in your ledger.' });
 
     const changedIds = changed.map((tx) => tx.id);
     let outbox = this.enqueue(snapshot.outbox, 'transaction', changedIds, now);
@@ -443,7 +444,8 @@ export class LedgerService {
       };
       return updated;
     });
-    if (!updated) return err({ code: 'NOT_FOUND', message: 'That bill is no longer in your ledger.' });
+    if (!updated)
+      return err({ code: 'NOT_FOUND', message: 'That bill is no longer in your ledger.' });
 
     let outbox = this.enqueue(snapshot.outbox, 'recurring', [ruleId], now);
     if (this.deps.sync && (await this.deps.sync.getCurrentUserId())) {
@@ -472,7 +474,8 @@ export class LedgerService {
       updated = { ...rule, isActive: false, updatedAt: now, deletedAt: now };
       return updated;
     });
-    if (!updated) return err({ code: 'NOT_FOUND', message: 'That bill is no longer in your ledger.' });
+    if (!updated)
+      return err({ code: 'NOT_FOUND', message: 'That bill is no longer in your ledger.' });
 
     let outbox = this.enqueue(snapshot.outbox, 'recurring', [ruleId], now);
     if (this.deps.sync && (await this.deps.sync.getCurrentUserId())) {

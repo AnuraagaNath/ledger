@@ -61,12 +61,17 @@ export class IndexedDbStorageAdapter implements StoragePort {
     }
   }
 
-  async clear(): Promise<Result<void>> {
+  async clear(ownerId?: string | null): Promise<Result<void>> {
     try {
       const db = await openDb();
       await new Promise<void>((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).delete(SNAPSHOT_KEY);
+        const store = tx.objectStore(STORE_NAME);
+        if (ownerId !== undefined) {
+          store.delete(snapshotKey(ownerId));
+        } else {
+          store.clear();
+        }
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error ?? new Error('Clear failed.'));
       });

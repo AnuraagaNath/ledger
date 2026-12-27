@@ -37,9 +37,7 @@ export function InsightsView({
   hideNumbers = false,
   onExportCsv,
 }: InsightsViewProps): ReactElement {
-  const [expandedId, setExpandedId] = useState<string | null>(
-    summary.groupsSorted[0]?.id ?? null,
-  );
+  const [expandedId, setExpandedId] = useState<string | null>(summary.groupsSorted[0]?.id ?? null);
   const [hoveredGroupId, setHoveredGroupId] = useState<string | null>(null);
 
   const nonZeroTrend = trend.filter((p) => p.totalPaise > 0);
@@ -81,7 +79,10 @@ export function InsightsView({
   return (
     <div className="view-stage">
       {/* Summary KPI Row */}
-      <section className="kpi-grid stagger-1" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+      <section
+        className="kpi-grid stagger-1"
+        style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}
+      >
         <div className="kpi-card">
           <span className="kpi-label">6-Month Average</span>
           <span className="kpi-val">{formatDisplayINR(avgPaise, showPaise, hideNumbers)}</span>
@@ -117,7 +118,9 @@ export function InsightsView({
         <section className="card">
           <div className="card-header">
             <h3 className="card-title">Category Share</h3>
-            <span className="kpi-sub">{formatDisplayCount(summary.groupsSorted.length, hideNumbers)} groups</span>
+            <span className="kpi-sub">
+              {formatDisplayCount(summary.groupsSorted.length, hideNumbers)} groups
+            </span>
           </div>
           {donutSegments.length === 0 ? (
             <div className="empty-state" style={{ padding: '28px 12px' }}>
@@ -152,8 +155,7 @@ export function InsightsView({
                         style={{
                           cursor: 'pointer',
                           opacity: hoveredGroupId && !isFocused ? 0.42 : 1,
-                          transition:
-                            'stroke-width 0.25s var(--spring), opacity 0.22s var(--ease)',
+                          transition: 'stroke-width 0.25s var(--spring), opacity 0.22s var(--ease)',
                         }}
                         onMouseEnter={() => setHoveredGroupId(seg.group.id)}
                         onMouseLeave={() => setHoveredGroupId(null)}
@@ -212,7 +214,11 @@ export function InsightsView({
                   key={pt.ym}
                   className={`trend-col ${idx === trend.length - 1 ? 'current' : ''}`}
                 >
-                  {pt.totalPaise > 0 && <span className="trend-val">{formatCompactDisplayINR(pt.totalPaise, hideNumbers)}</span>}
+                  {pt.totalPaise > 0 && (
+                    <span className="trend-val">
+                      {formatCompactDisplayINR(pt.totalPaise, hideNumbers)}
+                    </span>
+                  )}
                   <div className="trend-bar-track">
                     <div
                       className="trend-bar-fill"
@@ -252,10 +258,7 @@ export function InsightsView({
                   </span>
                 </div>
                 <div className="bar-track">
-                  <div
-                    className="bar-fill"
-                    style={{ width: `${widthPct}%`, background: color }}
-                  />
+                  <div className="bar-fill" style={{ width: `${widthPct}%`, background: color }} />
                 </div>
               </div>
             );
@@ -277,10 +280,7 @@ export function InsightsView({
                 ? Math.round((group.totalPaise / summary.grossExpensePaise) * 100)
                 : 0;
             return (
-              <div
-                key={group.id}
-                className={`accordion-card ${expanded ? 'expanded' : ''}`}
-              >
+              <div key={group.id} className={`accordion-card ${expanded ? 'expanded' : ''}`}>
                 <button
                   type="button"
                   className="accordion-hdr"
@@ -294,7 +294,9 @@ export function InsightsView({
                     <div className="row-meta">
                       <span className="row-title">{group.name}</span>
                       <span className="row-sub">
-                        {formatDisplayCount(group.count, hideNumbers)} {group.count === 1 ? 'entry' : 'entries'} · {formatDisplayPct(pct, hideNumbers)}
+                        {formatDisplayCount(group.count, hideNumbers)}{' '}
+                        {group.count === 1 ? 'entry' : 'entries'} ·{' '}
+                        {formatDisplayPct(pct, hideNumbers)}
                       </span>
                     </div>
                   </div>

@@ -234,11 +234,7 @@ export function RecurringModal({
         <div className="field-label">
           <span>Category</span>
         </div>
-        <select
-          className="select"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
+        <select className="select" value={category} onChange={(e) => setCategory(e.target.value)}>
           {categories.map((cat) => (
             <option key={cat} value={cat}>
               {cat}

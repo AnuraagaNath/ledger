@@ -21,14 +21,14 @@ A local-first, multi-tenant INR personal finance tracker built with **React 18, 
 
 ## Tech Stack
 
-| Layer | Technology |
-| --- | --- |
-| **UI & Build** | React 18, TypeScript 5.6 (`strict`, `noUncheckedIndexedAccess`), Vite 6 |
-| **Auth & Cloud DB** | Supabase Auth (Google OAuth), PostgreSQL with RLS & incremental rollup triggers |
-| **Local Storage** | IndexedDB (per-user snapshot isolation) |
-| **On-Device OCR / PDF** | `tesseract.js` 6 (bundled `@tesseract.js-data/eng`), `pdfjs-dist` 4 |
-| **Quality Gate** | Prettier 3, ESLint 9 (strict TS + import-boundary rules), Vitest 4 |
-| **Future Services** | Python 3.11+ tooling pre-configured in `pyproject.toml` (`black`, `ruff`, `mypy`, `import-linter`) |
+| Layer                   | Technology                                                                                         |
+| ----------------------- | -------------------------------------------------------------------------------------------------- |
+| **UI & Build**          | React 18, TypeScript 5.6 (`strict`, `noUncheckedIndexedAccess`), Vite 6                            |
+| **Auth & Cloud DB**     | Supabase Auth (Google OAuth), PostgreSQL with RLS & incremental rollup triggers                    |
+| **Local Storage**       | IndexedDB (per-user snapshot isolation)                                                            |
+| **On-Device OCR / PDF** | `tesseract.js` 6 (bundled `@tesseract.js-data/eng`), `pdfjs-dist` 4                                |
+| **Quality Gate**        | Prettier 3, ESLint 9 (strict TS + import-boundary rules), Vitest 4                                 |
+| **Future Services**     | Python 3.11+ tooling pre-configured in `pyproject.toml` (`black`, `ruff`, `mypy`, `import-linter`) |
 
 ---
 
@@ -40,15 +40,15 @@ Dependencies flow strictly in one direction, enforced automatically by ESLint (`
 src/core/  →  src/ports/  →  src/application/  →  src/adapters/  →  src/ui/
 ```
 
-| Folder | Role | Key Constraint |
-| --- | --- | --- |
-| `src/core/` | Pure domain types, `Paise` math, dates, categories, rollups, NLP, bill/statement parsers, CSV export | Zero imports from React, DOM, Supabase, or outer layers |
-| `src/ports/` | Hexagonal interfaces (`StoragePort`, `SyncPort`, `SpeechPort`, `ScannerPort`) | May import types from `@core/*` only |
-| `src/application/` | Use cases & sync/outbox orchestration (`LedgerService`) | Zero React, DOM, or adapter imports |
-| `src/adapters/` | Concrete web (`indexedDbStorage`, `webScannerAdapter`, `webSpeechAdapter`) and Supabase (`supabaseClient`, `supabaseSyncAdapter`) implementations | Must not import `@ui/*` |
-| `src/ui/` | React components, hooks (`useLedgerController`), CSS tokens (`tokens.css`) | Must not import `@supabase/*`, `@adapters/supabase/*`, or `@adapters/web/*`, or access `localStorage`/`indexedDB` directly |
-| `supabase/migrations/` | Versioned Postgres schema, RLS policies, indexes, and rollup triggers | Additive migrations only after initial apply |
-| `tests/` | Vitest unit tests for `core` and `application` | Mirrors `src/` structure |
+| Folder                 | Role                                                                                                                                              | Key Constraint                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `src/core/`            | Pure domain types, `Paise` math, dates, categories, rollups, NLP, bill/statement parsers, CSV export                                              | Zero imports from React, DOM, Supabase, or outer layers                                                                    |
+| `src/ports/`           | Hexagonal interfaces (`StoragePort`, `SyncPort`, `SpeechPort`, `ScannerPort`)                                                                     | May import types from `@core/*` only                                                                                       |
+| `src/application/`     | Use cases & sync/outbox orchestration (`LedgerService`)                                                                                           | Zero React, DOM, or adapter imports                                                                                        |
+| `src/adapters/`        | Concrete web (`indexedDbStorage`, `webScannerAdapter`, `webSpeechAdapter`) and Supabase (`supabaseClient`, `supabaseSyncAdapter`) implementations | Must not import `@ui/*`                                                                                                    |
+| `src/ui/`              | React components, hooks (`useLedgerController`), CSS tokens (`tokens.css`)                                                                        | Must not import `@supabase/*`, `@adapters/supabase/*`, or `@adapters/web/*`, or access `localStorage`/`indexedDB` directly |
+| `supabase/migrations/` | Versioned Postgres schema, RLS policies, indexes, and rollup triggers                                                                             | Additive migrations only after initial apply                                                                               |
+| `tests/`               | Vitest unit tests for `core` and `application`                                                                                                    | Mirrors `src/` structure                                                                                                   |
 
 See [`ARCHITECTURE_RULEBOOK.md`](./ARCHITECTURE_RULEBOOK.md) for the authoritative engineering contract and [`VULNERABILITY_REMEDIATION_PLAN.md`](./VULNERABILITY_REMEDIATION_PLAN.md) for the current prioritized hardening roadmap.
 
@@ -81,18 +81,18 @@ For full onboarding, debugging, and deployment instructions, see [`DEVELOPMENT.m
 
 ## Available Scripts
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start Vite dev server (HMR) |
-| `npm run build` | Type-check (`tsc --noEmit`) and build production bundle to `dist/` |
-| `npm run preview` | Preview the production build locally |
-| `npm run format` | Format all files with Prettier |
-| `npm run format:check` | Check formatting without modifying files |
-| `npm run lint` | Run ESLint + hexagonal import-boundary checks on `src` and `tests` |
-| `npm run typecheck` | Run strict TypeScript type-checking (`tsc --noEmit`) |
-| `npm test` | Run Vitest unit tests once |
-| `npm run test:watch` | Run Vitest in watch mode |
-| `npm run check` | Run full gate: `format:check && lint && typecheck && test && build` |
+| Command                | Description                                                         |
+| ---------------------- | ------------------------------------------------------------------- |
+| `npm run dev`          | Start Vite dev server (HMR)                                         |
+| `npm run build`        | Type-check (`tsc --noEmit`) and build production bundle to `dist/`  |
+| `npm run preview`      | Preview the production build locally                                |
+| `npm run format`       | Format all files with Prettier                                      |
+| `npm run format:check` | Check formatting without modifying files                            |
+| `npm run lint`         | Run ESLint + hexagonal import-boundary checks on `src` and `tests`  |
+| `npm run typecheck`    | Run strict TypeScript type-checking (`tsc --noEmit`)                |
+| `npm test`             | Run Vitest unit tests once                                          |
+| `npm run test:watch`   | Run Vitest in watch mode                                            |
+| `npm run check`        | Run full gate: `format:check && lint && typecheck && test && build` |
 
 ---
 

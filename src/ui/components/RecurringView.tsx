@@ -10,10 +10,7 @@ import {
   getCategoryTint,
 } from '@ui/components/Icons';
 
-import {
-  formatDisplayCount,
-  formatDisplayINR,
-} from '@ui/utils/privacy';
+import { formatDisplayCount, formatDisplayINR } from '@ui/utils/privacy';
 
 interface RecurringViewProps {
   readonly dueRules: readonly RecurringRule[];
@@ -50,7 +47,9 @@ export function RecurringView({
           <div className="hero-top">
             <div>
               <div className="eyebrow">Monthly committed bills</div>
-              <div className="hero-amount">{formatDisplayINR(monthlyCommitted, showPaise, hideNumbers)}</div>
+              <div className="hero-amount">
+                {formatDisplayINR(monthlyCommitted, showPaise, hideNumbers)}
+              </div>
               <div className="hero-meta">
                 <span>{formatDisplayCount(bills.length, hideNumbers)} active bills</span>
                 <span>·</span>
@@ -70,11 +69,16 @@ export function RecurringView({
       {dueRules.length > 0 && (
         <section className="card stagger-2" style={{ marginBottom: 16 }}>
           <div className="card-header">
-            <h3 className="card-title" style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+            <h3
+              className="card-title"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}
+            >
               <IconAlert size={16} />
               Due Now
             </h3>
-            <span className="badge badge-due">{formatDisplayCount(dueRules.length, hideNumbers)} pending</span>
+            <span className="badge badge-due">
+              {formatDisplayCount(dueRules.length, hideNumbers)} pending
+            </span>
           </div>
           <div className="list-group">
             {dueRules.map((rule) => {
@@ -99,7 +103,9 @@ export function RecurringView({
                     </div>
                   </div>
                   <div className="row-right">
-                    <span className="row-amount">{formatDisplayINR(rule.amountPaise, showPaise, hideNumbers)}</span>
+                    <span className="row-amount">
+                      {formatDisplayINR(rule.amountPaise, showPaise, hideNumbers)}
+                    </span>
                     <button
                       type="button"
                       className="btn-primary-pill"
@@ -170,9 +176,7 @@ export function RecurringView({
                     <span className={`badge ${rule.isAutopay ? 'badge-auto' : 'badge-paused'}`}>
                       {rule.isAutopay ? 'Autopay' : 'Manual'}
                     </span>
-                    <span
-                      className={`row-amount ${rule.isSavings ? 'amount-savings' : ''}`}
-                    >
+                    <span className={`row-amount ${rule.isSavings ? 'amount-savings' : ''}`}>
                       {formatDisplayINR(rule.amountPaise, showPaise, hideNumbers)}
                     </span>
                   </div>
@@ -208,7 +212,9 @@ export function RecurringView({
                     <span className="row-sub">{rule.frequency} · Paused</span>
                   </div>
                 </div>
-                <span className="row-amount">{formatDisplayINR(rule.amountPaise, showPaise, hideNumbers)}</span>
+                <span className="row-amount">
+                  {formatDisplayINR(rule.amountPaise, showPaise, hideNumbers)}
+                </span>
               </div>
             ))}
           </div>

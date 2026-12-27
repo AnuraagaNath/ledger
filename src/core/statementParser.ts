@@ -230,9 +230,7 @@ export function parseStatementCsv(text: string): Result<StatementParseResult> {
       cell.includes('DESC'),
   );
   const debitIdx = header.findIndex((cell) => cell.includes('DEBIT') || cell.includes('WITHDRAW'));
-  const creditIdx = header.findIndex(
-    (cell) => cell.includes('CREDIT') || cell.includes('DEPOSIT'),
-  );
+  const creditIdx = header.findIndex((cell) => cell.includes('CREDIT') || cell.includes('DEPOSIT'));
   const amountIdx = header.findIndex((cell) => cell === 'AMOUNT' || cell.includes('AMOUNT'));
 
   const drafts: TransactionDraft[] = [];
@@ -263,7 +261,12 @@ export function parseStatementCsv(text: string): Result<StatementParseResult> {
     }
     if (debit <= 0 && credit <= 0) continue;
 
-    const classified = classifyStatementRow({ date, details, debitPaise: debit, creditPaise: credit });
+    const classified = classifyStatementRow({
+      date,
+      details,
+      debitPaise: debit,
+      creditPaise: credit,
+    });
     if (!classified || classified.amountPaise <= 0) continue;
     drafts.push(classified);
     if (classified.type === 'expense') expenseCount += 1;

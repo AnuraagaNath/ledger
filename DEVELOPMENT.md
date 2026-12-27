@@ -10,7 +10,7 @@ Everything a new developer needs to set up, run, understand, debug, and extend t
 - **Git**
 - **Supabase account** (Free tier works) with a project for Google OAuth + Postgres sync
 - **Google Cloud Console** OAuth 2.0 Client ID (Web application) for Google sign-in
-- *(Optional, future Python services only)* Python `3.11+` with `black`, `ruff`, `mypy`, and `import-linter`
+- _(Optional, future Python services only)_ Python `3.11+` with `black`, `ruff`, `mypy`, and `import-linter`
 
 ---
 
@@ -48,7 +48,7 @@ Follow [`SUPABASE_SETUP.md`](./SUPABASE_SETUP.md) for the step-by-step checklist
 1. In **Supabase → SQL Editor**, run migrations **in order**:
    - `supabase/migrations/0001_init.sql` (enums, `recurring_rules`, `transactions`, `user_settings`, `monthly_rollups`, indexes, RLS policies)
    - `supabase/migrations/0002_monthly_rollups_trigger.sql` (incremental rollup trigger)
-   - *(Any future `0003_*.sql` migrations added to `supabase/migrations/`)*
+   - _(Any future `0003_*.sql` migrations added to `supabase/migrations/`)_
 2. In **Google Cloud Console**, create an OAuth 2.0 Client ID with authorized redirect URI:
    ```text
    https://<project-ref>.supabase.co/auth/v1/callback
@@ -79,13 +79,13 @@ npm run check          # Run format:check + lint + typecheck + test + build
 
 TypeScript (`tsconfig.json`) and Vite (`vite.config.ts`) share identical path aliases:
 
-| Alias | Path | Layer |
-| --- | --- | --- |
-| `@core/*` | `src/core/*` | Layer 0: Pure domain |
-| `@ports/*` | `src/ports/*` | Layer 1: Interface contracts |
-| `@application/*` | `src/application/*` | Layer 2: Use cases (`LedgerService`) |
-| `@adapters/*` | `src/adapters/*` | Layer 3: Web & Supabase implementations |
-| `@ui/*` | `src/ui/*` | Layer 4: React components, hooks, tokens |
+| Alias            | Path                | Layer                                    |
+| ---------------- | ------------------- | ---------------------------------------- |
+| `@core/*`        | `src/core/*`        | Layer 0: Pure domain                     |
+| `@ports/*`       | `src/ports/*`       | Layer 1: Interface contracts             |
+| `@application/*` | `src/application/*` | Layer 2: Use cases (`LedgerService`)     |
+| `@adapters/*`    | `src/adapters/*`    | Layer 3: Web & Supabase implementations  |
+| `@ui/*`          | `src/ui/*`          | Layer 4: React components, hooks, tokens |
 
 ### Key Files to Read First
 
@@ -114,6 +114,7 @@ User Action (UI component)
 ```
 
 ### Sync Design Details
+
 - **Idempotency:** Every created `Transaction` and `RecurringRule` carries a client-generated `idempotencyKey` UUID. Retries upsert on `unique (user_id, idempotency_key)` so flaky mobile networks don't duplicate entries.
 - **Soft Deletes:** Deletions set `deletedAt` instead of hard-deleting rows so tombstones propagate across devices during delta sync.
 - **Per-Table Keyset Cursors:** `syncCursors` tracks `{ updatedAt, id }` independently for `transactions` and `recurring`, ensuring tied timestamps never skip rows across pages.
@@ -124,6 +125,7 @@ User Action (UI component)
 ## 7. Common Development Tasks
 
 ### Adding a New Feature End-to-End
+
 1. **Domain (`src/core/`):** Add types and pure business logic. Write unit tests in `tests/core/`.
 2. **Port (`src/ports/index.ts`):** Only if a new external capability (storage, API, device hardware) is needed.
 3. **Use Case (`src/application/ledgerService.ts`):** Add or update a `LedgerService` method returning `Result<LocalSnapshot, AppError>`. Write unit tests in `tests/application/`.
@@ -132,6 +134,7 @@ User Action (UI component)
 6. **Verify:** Run `npm run check`.
 
 ### Adding a Database Migration
+
 1. Create a new numbered file: `supabase/migrations/000N_<short_description>.sql`.
 2. Make changes additive and idempotent (`if not exists`, `drop ... if exists` before recreate).
 3. Enable RLS and define `auth.uid() = user_id` policies for every user-owned table.
@@ -139,19 +142,20 @@ User Action (UI component)
 5. Update `src/adapters/supabase/supabaseSyncAdapter.ts` row mappers and `src/core/types.ts` if columns change.
 
 ### Replacing a Backend or Storage Engine
+
 Because `LedgerService` depends only on `StoragePort` and `SyncPort`, you can swap Supabase for another backend (e.g., Neon Postgres or Cloudflare Workers + D1) or upgrade IndexedDB to normalized object stores by writing a new adapter in `src/adapters/` and wiring it in `src/main.tsx`—zero changes required in `src/core/` or `src/ui/`.
 
 ---
 
 ## 8. Troubleshooting
 
-| Symptom | Likely Cause | Fix |
-| --- | --- | --- |
-| `Cloud sign-in is not configured for this build.` | Missing `VITE_SUPABASE_URL` or `VITE_SUPABASE_ANON_KEY` | Create `.env.local` from `.env.example`, restart `npm run dev` |
-| `npm run format:check` errors on `.env.example` | `.env*` isn't excluded in `.prettierignore` | Add `.env*` to `.prettierignore` |
-| `This device's saved ledger belongs to a different account.` | Snapshot `ownerId` mismatch | Sign out and sign back in with the matching account, or clear site data for `LedgerAppDB` |
-| ESLint `no-restricted-imports` error | Layer boundary violation | Check the allowed import direction in `eslint.config.js` (`core → ports → application → adapters → ui`) |
-| Assets 404 on GitHub Pages | `vite.config.ts` `base` mismatch | Set `base: '/ledger/'` for GitHub Pages subpath hosting, or `base: '/'` for root-domain hosting (e.g., Vercel) |
+| Symptom                                                      | Likely Cause                                            | Fix                                                                                                            |
+| ------------------------------------------------------------ | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `Cloud sign-in is not configured for this build.`            | Missing `VITE_SUPABASE_URL` or `VITE_SUPABASE_ANON_KEY` | Create `.env.local` from `.env.example`, restart `npm run dev`                                                 |
+| `npm run format:check` errors on `.env.example`              | `.env*` isn't excluded in `.prettierignore`             | Add `.env*` to `.prettierignore`                                                                               |
+| `This device's saved ledger belongs to a different account.` | Snapshot `ownerId` mismatch                             | Sign out and sign back in with the matching account, or clear site data for `LedgerAppDB`                      |
+| ESLint `no-restricted-imports` error                         | Layer boundary violation                                | Check the allowed import direction in `eslint.config.js` (`core → ports → application → adapters → ui`)        |
+| Assets 404 on GitHub Pages                                   | `vite.config.ts` `base` mismatch                        | Set `base: '/ledger/'` for GitHub Pages subpath hosting, or `base: '/'` for root-domain hosting (e.g., Vercel) |
 
 ---
 

@@ -1,8 +1,9 @@
 import type { Transaction } from './types';
 
 function cell(value: string): string {
-  if (/[",\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  if (/[",\n\r]/.test(safe)) return `"${safe.replace(/"/g, '""')}"`;
+  return safe;
 }
 
 /** Ledger export. Amounts are decimal rupees; paise stay exact via two fraction digits. */
@@ -16,14 +17,7 @@ export function transactionsToCsv(transactions: readonly Transaction[]): string 
   for (const tx of rows) {
     const rupees = (tx.amountPaise / 100).toFixed(2);
     lines.push(
-      [
-        tx.date,
-        tx.type,
-        rupees,
-        cell(tx.category),
-        cell(tx.method),
-        cell(tx.note),
-      ].join(','),
+      [tx.date, tx.type, rupees, cell(tx.category), cell(tx.method), cell(tx.note)].join(','),
     );
   }
   return `${lines.join('\n')}\n`;

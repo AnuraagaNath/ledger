@@ -190,7 +190,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
-  transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+  transition:
+    background-color 0.35s var(--ease),
+    color 0.35s var(--ease);
 }
 
 button,
@@ -801,21 +803,13 @@ button {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    ellipse 80% 60% at 100% 0%,
-    var(--accent-soft),
-    transparent 65%
-  );
+  background: radial-gradient(ellipse 80% 60% at 100% 0%, var(--accent-soft), transparent 65%);
   opacity: 0.55;
   pointer-events: none;
 }
 
 .hero-card.hero-savings::before {
-  background: radial-gradient(
-    ellipse 80% 60% at 100% 0%,
-    var(--green-soft),
-    transparent 65%
-  );
+  background: radial-gradient(ellipse 80% 60% at 100% 0%, var(--green-soft), transparent 65%);
   opacity: 0.7;
 }
 
@@ -910,7 +904,9 @@ button {
   background: var(--accent);
   transform-origin: left center;
   animation: fillSlide 0.7s var(--spring) both;
-  transition: width 0.55s var(--spring), background-color 0.3s var(--ease);
+  transition:
+    width 0.55s var(--spring),
+    background-color 0.3s var(--ease);
 }
 
 .progress-fill.warn {
@@ -995,7 +991,9 @@ button {
   padding: 16px 18px;
   box-shadow: var(--shadow-sm);
   margin-bottom: 16px;
-  transition: box-shadow 0.25s var(--ease), border-color 0.25s var(--ease);
+  transition:
+    box-shadow 0.25s var(--ease),
+    border-color 0.25s var(--ease);
 }
 
 .nl-card:focus-within {
@@ -1452,7 +1450,9 @@ button {
   background: var(--label-quaternary);
   transform-origin: bottom center;
   animation: barGrow 0.65s var(--spring) both;
-  transition: height 0.5s var(--spring), background-color 0.2s var(--ease);
+  transition:
+    height 0.5s var(--spring),
+    background-color 0.2s var(--ease);
 }
 
 .trend-col.current .trend-bar-fill {
@@ -2401,7 +2401,9 @@ button {
   font-size: 15px;
   font-weight: 600;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.16s var(--spring-snappy), opacity 0.16s var(--ease);
+  transition:
+    transform 0.16s var(--spring-snappy),
+    opacity 0.16s var(--ease);
 }
 
 .login-google-btn:hover:not(:disabled) {

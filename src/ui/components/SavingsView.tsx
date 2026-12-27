@@ -3,11 +3,7 @@ import type { MonthlySummary, SavingsSummary } from '@core/ledger';
 import type { RecurringRule, Transaction } from '@core/types';
 import { IconPlus, IconSavings } from '@ui/components/Icons';
 
-import {
-  formatDisplayCount,
-  formatDisplayINR,
-  formatDisplayPct,
-} from '@ui/utils/privacy';
+import { formatDisplayCount, formatDisplayINR, formatDisplayPct } from '@ui/utils/privacy';
 
 interface SavingsViewProps {
   readonly summary: MonthlySummary;
@@ -32,7 +28,10 @@ export function SavingsView({
 }: SavingsViewProps): ReactElement {
   const rate =
     summary.totalIncomePaise > 0
-      ? Math.min(100, Math.max(0, Math.round((summary.savingsInPaise / summary.totalIncomePaise) * 100)))
+      ? Math.min(
+          100,
+          Math.max(0, Math.round((summary.savingsInPaise / summary.totalIncomePaise) * 100)),
+        )
       : 0;
   const r = 38;
   const circumference = 2 * Math.PI * r;
@@ -61,18 +60,32 @@ export function SavingsView({
   return (
     <div className="view-stage">
       <section className="hero-card hero-savings stagger-1">
-        <div className="hero-content" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap' }}>
+        <div
+          className="hero-content"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 20,
+            flexWrap: 'wrap',
+          }}
+        >
           <div>
             <div className="eyebrow">All-time net savings</div>
             <div className="hero-amount" style={{ color: 'var(--green)' }}>
               {formatDisplayINR(savings.netSavedPaise, showPaise, hideNumbers)}
             </div>
             <div className="hero-meta">
-              <span>This month: +{formatDisplayINR(summary.savingsInPaise, showPaise, hideNumbers)}</span>
+              <span>
+                This month: +{formatDisplayINR(summary.savingsInPaise, showPaise, hideNumbers)}
+              </span>
               {summary.interestEarnedPaise > 0 && (
                 <>
                   <span>·</span>
-                  <span>Interest +{formatDisplayINR(summary.interestEarnedPaise, showPaise, hideNumbers)}</span>
+                  <span>
+                    Interest +
+                    {formatDisplayINR(summary.interestEarnedPaise, showPaise, hideNumbers)}
+                  </span>
                 </>
               )}
             </div>
@@ -126,7 +139,9 @@ export function SavingsView({
         {buckets.map((bucket) => (
           <div key={bucket.label} className="kpi-card">
             <span className="kpi-label">{bucket.label}</span>
-            <span className="kpi-val">{formatDisplayINR(bucket.value, showPaise, hideNumbers)}</span>
+            <span className="kpi-val">
+              {formatDisplayINR(bucket.value, showPaise, hideNumbers)}
+            </span>
             <span className="kpi-sub">{bucket.desc}</span>
           </div>
         ))}
@@ -136,7 +151,9 @@ export function SavingsView({
         <section className="card stagger-3" style={{ marginBottom: 16 }}>
           <div className="card-header">
             <h3 className="card-title">Automated Savings Goals</h3>
-            <span className="badge badge-auto">{formatDisplayCount(savingsRules.length, hideNumbers)} active</span>
+            <span className="badge badge-auto">
+              {formatDisplayCount(savingsRules.length, hideNumbers)} active
+            </span>
           </div>
           <div className="list-group">
             {savingsRules.map((rule) => (
@@ -164,7 +181,9 @@ export function SavingsView({
       <section className="card stagger-4">
         <div className="card-header">
           <h3 className="card-title">Savings History</h3>
-          <span className="kpi-sub">{formatDisplayCount(savingsEntries.length, hideNumbers)} total</span>
+          <span className="kpi-sub">
+            {formatDisplayCount(savingsEntries.length, hideNumbers)} total
+          </span>
         </div>
         {savingsEntries.length === 0 ? (
           <div className="empty-state">

@@ -1,0 +1,17 @@
+# Ledger Python Backend (`ledger-services`) — Production Dependencies
+# Requires: Python >= 3.11 (matches pyproject.toml)
+# Install:  pip install -r services/requirements.txt
+
+# --- Web API & Validation (Layer 4: ledger_services.api) ---
+fastapi>=0.115.0,<1.0.0          # Stateless REST API framework
+uvicorn[standard]>=0.30.0,<1.0.0 # ASGI server for running FastAPI
+pydantic>=2.8.0,<3.0.0           # Request/response schema validation at API boundary
+
+# --- Database & Auth Adapter (Layer 3: ledger_services.adapters.supabase) ---
+supabase>=2.7.0,<3.0.0           # Supabase PostgREST & JWT client
+
+# --- Server-Side Document & OCR Scanning (Layer 3: ledger_services.adapters.ocr) ---
+# Note: pytesseract also requires the Tesseract OCR system binary installed on the host OS.
+pypdf>=5.0.0,<6.0.0              # In-memory PDF text extraction (capped to 3 pages)
+Pillow>=10.4.0,<12.0.0           # Image decoding, EXIF orientation, grayscale & resizing
+pytesseract>=0.3.13,<1.0.0       # Python wrapper for server-side Tesseract OCR

@@ -172,7 +172,9 @@ async function parseXlsxRows(arrayBuffer: ArrayBuffer): Promise<string[][]> {
       } else if (vNode) {
         val = vNode.textContent ?? '';
       }
-      row[colIdx] = String(val).replace(/\u200b/g, '').trim();
+      row[colIdx] = String(val)
+        .replace(/\u200b/g, '')
+        .trim();
     }
     if (row.some((v) => v && v.length > 0)) rows.push(row);
   }

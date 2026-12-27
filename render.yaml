@@ -1,0 +1,20 @@
+# Render Blueprint for the Ledger Python FastAPI backend (`services/ledger_services`).
+# Secrets are configured in the Render Dashboard (sync: false).
+
+services:
+  - type: web
+    name: ledger-python-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: services
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ALLOWED_ORIGINS
+        sync: false # Set to your live Vercel URL (e.g. https://<your-app>.vercel.app)
+      - key: SUPABASE_URL
+        sync: false # Set to your Supabase project URL
+      - key: SUPABASE_ANON_KEY
+        sync: false # Set to your Supabase anon/public key (never use service-role key)

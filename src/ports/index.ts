@@ -43,7 +43,7 @@ export interface DeltaSyncPayload {
 export interface StoragePort {
   load(ownerId?: string | null): Promise<Result<LocalSnapshot | null>>;
   save(snapshot: LocalSnapshot): Promise<Result<void>>;
-  clear(): Promise<Result<void>>;
+  clear(ownerId?: string | null): Promise<Result<void>>;
 }
 
 export interface SyncPort {

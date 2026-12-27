@@ -3,10 +3,7 @@ import { CATEGORY_GROUPS, PAYMENT_METHODS, getCategoryMeta } from '@core/categor
 import type { EntityId, Paise, Transaction, TransactionType } from '@core/types';
 import { CategoryIconGlyph, IconSearch, IconTrash, getCategoryTint } from '@ui/components/Icons';
 
-import {
-  formatDisplayCount,
-  formatDisplayINR,
-} from '@ui/utils/privacy';
+import { formatDisplayCount, formatDisplayINR } from '@ui/utils/privacy';
 
 interface ActivityViewProps {
   readonly items: readonly Transaction[];
@@ -92,7 +89,8 @@ export function ActivityView({
         if (meta.groupId !== groupFilter) return false;
       }
       if (q) {
-        const hay = `${tx.note} ${tx.category} ${tx.method} ${tx.date} ${tx.amountPaise / 100}`.toLowerCase();
+        const hay =
+          `${tx.note} ${tx.category} ${tx.method} ${tx.date} ${tx.amountPaise / 100}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -249,8 +247,11 @@ export function ActivityView({
             )}
           </div>
           <span className="kpi-sub tnum">
-            {formatDisplayCount(filtered.length, hideNumbers)} {filtered.length === 1 ? 'item' : 'items'}
-            {netExpense > 0 ? ` · Spent ${formatDisplayINR(netExpense as Paise, showPaise, hideNumbers)}` : ''}
+            {formatDisplayCount(filtered.length, hideNumbers)}{' '}
+            {filtered.length === 1 ? 'item' : 'items'}
+            {netExpense > 0
+              ? ` · Spent ${formatDisplayINR(netExpense as Paise, showPaise, hideNumbers)}`
+              : ''}
           </span>
         </div>
       </section>
@@ -291,7 +292,9 @@ export function ActivityView({
                 <div className="date-group-hdr">
                   <span>{formatDayHeading(group.date, today)}</span>
                   {group.dayTotal > 0 && (
-                    <span className="tnum">Spent {formatDisplayINR(group.dayTotal as Paise, showPaise, hideNumbers)}</span>
+                    <span className="tnum">
+                      Spent {formatDisplayINR(group.dayTotal as Paise, showPaise, hideNumbers)}
+                    </span>
                   )}
                 </div>
               )}

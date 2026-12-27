@@ -1,0 +1,22 @@
+# Ledger Python Backend (`ledger-services`) — Development & Quality Gate Dependencies
+# Install:  pip install -r services/requirements-dev.txt
+# Run all gates (from repo root, with PYTHONPATH=services):
+#   black --check services
+#   ruff check services
+#   mypy services/ledger_services
+#   lint-imports
+#   pytest services/tests -v
+
+# Include all production runtime dependencies
+-r requirements.txt
+
+# --- Code Formatting, Linting & Static Type Checking (configured in pyproject.toml) ---
+black>=24.8.0,<26.0.0            # Code formatter (line-length = 100)
+ruff>=0.6.0,<1.0.0               # Fast linter & import sorter (E, F, I, B, UP, S, SIM)
+mypy>=1.11.0,<2.0.0              # Strict static type checker (strict = true)
+
+# --- Architecture Boundary Enforcement (configured in pyproject.toml) ---
+import-linter>=2.0,<3.0          # Enforces api -> adapters -> application -> ports -> domain
+
+# --- Automated Testing (TDD Red -> Verify -> Green) ---
+pytest>=8.3.0,<9.0.0             # Test runner (discovers both pytest and unittest suites)

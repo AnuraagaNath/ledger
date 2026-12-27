@@ -1,7 +1,20 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactElement,
+} from 'react';
 import { findSameNameCategoryMatches, type LedgerService } from '@application/ledgerService';
 import { transactionsToCsv } from '@core/csvExport';
-import type { EntityId, RecurringRule, Transaction, TransactionDraft, TransactionType } from '@core/types';
+import type {
+  EntityId,
+  RecurringRule,
+  Transaction,
+  TransactionDraft,
+  TransactionType,
+} from '@core/types';
 import type { ScannerPort, SpeechPort, SyncPort } from '@ports/index';
 import { ActivityView } from '@ui/components/ActivityView';
 import { BillScanModal } from '@ui/components/BillScanModal';
@@ -102,7 +115,10 @@ export function App({ service, sync, speech, scanner }: AppProps): ReactElement 
   // Sliding pill measurement for desktop segmented nav
   const navRef = useRef<HTMLElement | null>(null);
   const btnRefs = useRef<Partial<Record<TabKey, HTMLButtonElement | null>>>({});
-  const [indicator, setIndicator] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
+  const [indicator, setIndicator] = useState<{ left: number; width: number }>({
+    left: 0,
+    width: 0,
+  });
 
   const updateIndicator = useCallback(() => {
     const activeBtn = btnRefs.current[tab];
@@ -143,14 +159,11 @@ export function App({ service, sync, speech, scanner }: AppProps): ReactElement 
     };
   }, []);
 
-  const handleOpenAddTx = useCallback(
-    (type: Exclude<TransactionType, 'transfer'> = 'expense') => {
-      setEditingTx(null);
-      setTxModalType(type);
-      setTxModalOpen(true);
-    },
-    [],
-  );
+  const handleOpenAddTx = useCallback((type: Exclude<TransactionType, 'transfer'> = 'expense') => {
+    setEditingTx(null);
+    setTxModalType(type);
+    setTxModalOpen(true);
+  }, []);
 
   const handleEditTx = useCallback((tx: Transaction) => {
     setEditingTx(tx);
@@ -261,7 +274,10 @@ export function App({ service, sync, speech, scanner }: AppProps): ReactElement 
   if (!ctrl.authReady) {
     return (
       <main className="loading-screen">
-        <div className="brand-mark" style={{ width: 44, height: 44, fontSize: 22, borderRadius: 13 }}>
+        <div
+          className="brand-mark"
+          style={{ width: 44, height: 44, fontSize: 22, borderRadius: 13 }}
+        >
           ₹
         </div>
         <span style={{ fontSize: 14, fontWeight: 550 }}>Loading आRTHIC…</span>
@@ -283,7 +299,10 @@ export function App({ service, sync, speech, scanner }: AppProps): ReactElement 
   if (!ctrl.snapshot || !ctrl.monthSummary || !ctrl.savingsSummary) {
     return (
       <main className="loading-screen">
-        <div className="brand-mark" style={{ width: 44, height: 44, fontSize: 22, borderRadius: 13 }}>
+        <div
+          className="brand-mark"
+          style={{ width: 44, height: 44, fontSize: 22, borderRadius: 13 }}
+        >
           ₹
         </div>
         <span style={{ fontSize: 14, fontWeight: 550 }}>Loading आRTHIC…</span>

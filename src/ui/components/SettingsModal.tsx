@@ -123,7 +123,10 @@ export function SettingsModal({
             />
           </div>
 
-          <div className="setting-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+          <div
+            className="setting-row"
+            style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}
+          >
             <div>
               <div className="setting-label">Appearance</div>
               <div className="setting-desc">Apple Light &amp; OLED Dark palettes</div>
@@ -201,11 +204,7 @@ export function SettingsModal({
                 {importMsg ?? 'Upload Excel (.xlsx) or .csv — auto-dedupes & separates transfers'}
               </div>
             </div>
-            <button
-              type="button"
-              className="btn-soft"
-              onClick={() => fileRef.current?.click()}
-            >
+            <button type="button" className="btn-soft" onClick={() => fileRef.current?.click()}>
               <IconUpload size={14} />
               Choose File
             </button>
@@ -301,7 +300,11 @@ export function SettingsModal({
               </div>
               <span
                 className={`row-amount ${
-                  d.type === 'income' ? 'amount-income' : d.type === 'savings' ? 'amount-savings' : ''
+                  d.type === 'income'
+                    ? 'amount-income'
+                    : d.type === 'savings'
+                      ? 'amount-savings'
+                      : ''
                 }`}
               >
                 {formatINR(d.amountPaise, showPaise)}

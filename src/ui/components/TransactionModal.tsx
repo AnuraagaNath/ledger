@@ -81,10 +81,7 @@ export function TransactionModal({
     }
   }, [open, editing, initialType, defaultMethod, today, recentCategories]);
 
-  const typeGroups = useMemo(
-    () => CATEGORY_GROUPS.filter((g) => g.type === type),
-    [type],
-  );
+  const typeGroups = useMemo(() => CATEGORY_GROUPS.filter((g) => g.type === type), [type]);
 
   const filteredGroups = useMemo(() => {
     const q = catQuery.trim().toLowerCase();
@@ -222,12 +219,7 @@ export function TransactionModal({
 
       <div className="chip-row" style={{ justifyContent: 'center', marginBottom: 18 }}>
         {QUICK_AMOUNTS.map((val) => (
-          <button
-            key={val}
-            type="button"
-            className="chip chip-sm"
-            onClick={() => addQuick(val)}
-          >
+          <button key={val} type="button" className="chip chip-sm" onClick={() => addQuick(val)}>
             +{val.toLocaleString('en-IN')}
           </button>
         ))}
@@ -239,11 +231,7 @@ export function TransactionModal({
       <div className="field">
         <div className="field-label">
           <span>Category</span>
-          <button
-            type="button"
-            className="link-btn"
-            onClick={() => setShowAllCats((v) => !v)}
-          >
+          <button type="button" className="link-btn" onClick={() => setShowAllCats((v) => !v)}>
             {showAllCats ? 'Hide browser' : 'Browse all 85+'}
           </button>
         </div>

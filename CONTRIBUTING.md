@@ -14,16 +14,16 @@ Before writing code, skim [`ARCHITECTURE_RULEBOOK.md`](./ARCHITECTURE_RULEBOOK.m
 
 Create a new branch from the latest `main` using lowercase kebab-case:
 
-| Prefix | When to Use | Example |
-| --- | --- | --- |
-| `feat/<scope>` | New user-facing feature or capability | `feat/monthly-rollup-reads` |
-| `fix/<scope>` | Bug fix or sync/calculation correction | `fix/mark-recurring-paid-atomic` |
-| `security/<scope>` | Security hardening, RLS, CSP, or sanitization | `security/revoke-rollup-rpc` |
+| Prefix             | When to Use                                         | Example                                  |
+| ------------------ | --------------------------------------------------- | ---------------------------------------- |
+| `feat/<scope>`     | New user-facing feature or capability               | `feat/monthly-rollup-reads`              |
+| `fix/<scope>`      | Bug fix or sync/calculation correction              | `fix/mark-recurring-paid-atomic`         |
+| `security/<scope>` | Security hardening, RLS, CSP, or sanitization       | `security/revoke-rollup-rpc`             |
 | `refactor/<scope>` | Internal code restructuring with no behavior change | `refactor/move-statement-reader-adapter` |
-| `perf/<scope>` | Performance, indexing, or bundle-size improvements | `perf/sargable-rollup-query` |
-| `docs/<scope>` | Documentation-only changes | `docs/update-supabase-setup` |
-| `test/<scope>` | Adding or improving tests | `test/delta-sync-conflicts` |
-| `chore/<scope>` | Configs, dependencies, formatting, CI | `chore/prettierignore-env` |
+| `perf/<scope>`     | Performance, indexing, or bundle-size improvements  | `perf/sargable-rollup-query`             |
+| `docs/<scope>`     | Documentation-only changes                          | `docs/update-supabase-setup`             |
+| `test/<scope>`     | Adding or improving tests                           | `test/delta-sync-conflicts`              |
+| `chore/<scope>`    | Configs, dependencies, formatting, CI               | `chore/prettierignore-env`               |
 
 ### Branch Workflow
 

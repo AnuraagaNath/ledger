@@ -75,20 +75,25 @@ export function OverviewView({
           <div className="hero-top">
             <div>
               <div className="eyebrow">Spent this month</div>
-              <div className="hero-amount">{formatDisplayINR(summary.grossExpensePaise, showPaise, hideNumbers)}</div>
+              <div className="hero-amount">
+                {formatDisplayINR(summary.grossExpensePaise, showPaise, hideNumbers)}
+              </div>
               <div className="hero-meta">
                 <span>
-                  {formatDisplayCount(summary.expenseCount, hideNumbers)} {summary.expenseCount === 1 ? 'entry' : 'entries'}
+                  {formatDisplayCount(summary.expenseCount, hideNumbers)}{' '}
+                  {summary.expenseCount === 1 ? 'entry' : 'entries'}
                 </span>
                 <span>·</span>
                 <span>
-                  Day {formatDisplayCount(summary.elapsedDays, hideNumbers)} of {formatDisplayCount(summary.totalDays, hideNumbers)}
+                  Day {formatDisplayCount(summary.elapsedDays, hideNumbers)} of{' '}
+                  {formatDisplayCount(summary.totalDays, hideNumbers)}
                 </span>
                 {summary.monthlyCommittedPaise > 0 && (
                   <>
                     <span>·</span>
                     <span>
-                      Fixed {formatDisplayINR(summary.monthlyCommittedPaise, showPaise, hideNumbers)}/mo
+                      Fixed{' '}
+                      {formatDisplayINR(summary.monthlyCommittedPaise, showPaise, hideNumbers)}/mo
                     </span>
                   </>
                 )}
@@ -113,7 +118,10 @@ export function OverviewView({
                 <span className="delta-pill delta-flat">First tracked month</span>
               )}
               <span className="kpi-sub">
-                Projected: <strong>{formatDisplayINR(summary.projectedMonthEndPaise, showPaise, hideNumbers)}</strong>
+                Projected:{' '}
+                <strong>
+                  {formatDisplayINR(summary.projectedMonthEndPaise, showPaise, hideNumbers)}
+                </strong>
               </span>
             </div>
           </div>
@@ -122,8 +130,11 @@ export function OverviewView({
             <div className="progress-wrap">
               <div className="progress-labels">
                 <span>
-                  {formatDisplayPct(Math.round((summary.grossExpensePaise / budgetPaise) * 100), hideNumbers)} of{' '}
-                  {formatDisplayINR(budgetPaise, showPaise, hideNumbers)} budget
+                  {formatDisplayPct(
+                    Math.round((summary.grossExpensePaise / budgetPaise) * 100),
+                    hideNumbers,
+                  )}{' '}
+                  of {formatDisplayINR(budgetPaise, showPaise, hideNumbers)} budget
                 </span>
                 <span>
                   {summary.grossExpensePaise > budgetPaise
@@ -156,8 +167,14 @@ export function OverviewView({
               </div>
               <div style={{ fontSize: 12.5, color: 'var(--label-secondary)' }}>
                 {dueRecurring[0]?.name} ·{' '}
-                {formatDisplayINR(dueRecurring[0]?.amountPaise ?? (0 as Paise), showPaise, hideNumbers)}
-                {dueRecurring.length > 1 ? ` +${formatDisplayCount(dueRecurring.length - 1, hideNumbers)} more` : ''}
+                {formatDisplayINR(
+                  dueRecurring[0]?.amountPaise ?? (0 as Paise),
+                  showPaise,
+                  hideNumbers,
+                )}
+                {dueRecurring.length > 1
+                  ? ` +${formatDisplayCount(dueRecurring.length - 1, hideNumbers)} more`
+                  : ''}
               </div>
             </div>
           </div>
@@ -206,13 +223,17 @@ export function OverviewView({
             {formatDisplayINR(savings.netSavedPaise, showPaise, hideNumbers)}
           </span>
           <span className="kpi-sub">
-            {savingsRate !== null ? `${formatDisplayPct(savingsRate, hideNumbers)} saved this month` : 'All-time net savings'}
+            {savingsRate !== null
+              ? `${formatDisplayPct(savingsRate, hideNumbers)} saved this month`
+              : 'All-time net savings'}
           </span>
         </div>
 
         <div className="kpi-card">
           <span className="kpi-label">Daily Average</span>
-          <span className="kpi-val">{formatDisplayINR(summary.dailyAveragePaise, showPaise, hideNumbers)}</span>
+          <span className="kpi-val">
+            {formatDisplayINR(summary.dailyAveragePaise, showPaise, hideNumbers)}
+          </span>
           <span className="kpi-sub">
             Variable: {formatDisplayINR(summary.variableSpentPaise, showPaise, hideNumbers)}
           </span>
@@ -253,7 +274,11 @@ export function OverviewView({
                   className={`trend-col ${isCurrent ? 'current' : ''}`}
                   title={`${shortMonth(pt.ym)}: ${formatDisplayINR(pt.totalPaise, showPaise, hideNumbers)}`}
                 >
-                  {pt.totalPaise > 0 && <span className="trend-val">{formatCompactDisplayINR(pt.totalPaise, hideNumbers)}</span>}
+                  {pt.totalPaise > 0 && (
+                    <span className="trend-val">
+                      {formatCompactDisplayINR(pt.totalPaise, hideNumbers)}
+                    </span>
+                  )}
                   <div className="trend-bar-track">
                     <div
                       className="trend-bar-fill"

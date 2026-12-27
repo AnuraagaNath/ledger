@@ -251,7 +251,9 @@ export class SupabaseSyncAdapter implements SyncPort {
     const lastRec = recRows[recRows.length - 1];
 
     const nextCursors: SyncCursors = {
-      transactions: lastTx ? { updatedAt: lastTx.updated_at, id: lastTx.id } : cursors?.transactions,
+      transactions: lastTx
+        ? { updatedAt: lastTx.updated_at, id: lastTx.id }
+        : cursors?.transactions,
       recurring: lastRec ? { updatedAt: lastRec.updated_at, id: lastRec.id } : cursors?.recurring,
     };
 
